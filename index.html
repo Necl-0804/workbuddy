@@ -181,9 +181,6 @@ label{display:block;font-size:13px;color:var(--text-2);margin-bottom:6px;font-we
     <div class="nav-item" data-tab="news" onclick="Router.switch('news')">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H4V5h16v14zM6 7h8v2H6V7zm0 4h8v2H6v-2zm0 4h5v2H6v-2zm9-3h4v6h-4v-6z"/></svg>新闻
     </div>
-    <div class="nav-item" data-tab="english" onclick="Router.switch('english')">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93C7.05 19.44 4 16.08 4 12c0-.61.08-1.21.21-1.78L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41C17.93 5.78 20 8.65 20 12c0 2.08-.81 3.98-2.1 5.39z"/></svg>旅行英语
-    </div>
     <div class="nav-item" data-tab="drink" onclick="Router.switch('drink')">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 2v6c0 3.5 2.5 6.4 6 6.9V20H6v2h12v-2h-3v-5.1c3.5-.5 6-3.4 6-6.9V2H3zm16 6c0 2.8-2.2 5-5 5s-5-2.2-5-5V4h10v4z"/></svg>饮料
     </div>
@@ -249,63 +246,7 @@ label{display:block;font-size:13px;color:var(--text-2);margin-bottom:6px;font-we
       </div>
     </section>
 
-    <!-- 3. 旅行英语口语 -->
-    <section class="tab-section" id="tab-english">
-      <div class="card">
-        <div class="card-title">📊 学习进度 <span class="sub" id="eng-stats">Day 1</span></div>
-        <div class="stat-grid">
-          <div class="stat-box"><div class="s-val" id="eng-streak">0</div><div class="s-label">连续天数</div></div>
-          <div class="stat-box green"><div class="s-val" id="eng-practiced">0</div><div class="s-label">已练句子</div></div>
-        </div>
-        <div style="font-size:13px;color:var(--text-2);margin-bottom:4px">今日口语练习: <span id="eng-progress-text">0/5</span></div>
-        <div class="progress-bar"><div class="pb-fill" id="eng-progress-bar" style="width:0%"></div></div>
-      </div>
-      <div class="card">
-        <div class="card-title">🗣️ 旅游口语练习 <span class="sub" id="eng-sentence-index">1/5</span></div>
-        <div id="eng-speak-area"></div>
-        <div id="eng-sentence-card" class="word-card" style="text-align:left;margin-bottom:12px"></div>
-        <div style="font-size:12px;color:var(--text-2);margin-bottom:8px">🔊 朗读句子 → 🎤 录音跟读 → 系统自动评分</div>
-        <div class="row" style="margin-top:12px">
-          <button class="btn btn-primary" onclick="EnglishModule.speakSentence()">🔊 朗读句子</button>
-          <button class="btn btn-outline" onclick="EnglishModule.toggleRecord()" id="eng-record-btn">🎤 录音跟读</button>
-        </div>
-        <div class="row" style="margin-top:8px">
-          <button class="btn btn-sm btn-outline" onclick="EnglishModule.prevSentence()">‹ 上一句</button>
-          <button class="btn btn-sm btn-outline" onclick="EnglishModule.nextSentence()">下一句 ›</button>
-        </div>
-        <div id="eng-record-play" style="margin-top:12px;display:none">
-          <audio id="eng-audio" controls style="width:100%"></audio>
-          <div id="eng-recog-result" style="margin-top:8px;font-size:13px"></div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-title">🔑 语音识别设置</div>
-        <div style="font-size:12px;color:var(--text-2);margin-bottom:8px;line-height:1.5">
-          iOS Safari 不支持浏览器内置语音识别，接入 OpenAI Whisper API 后可在所有浏览器上自动评分。<br>
-          API Key 仅保存在本机浏览器，不会上传。
-        </div>
-        <div class="row" style="align-items:center;gap:8px">
-          <input type="password" id="eng-apikey-input" placeholder="粘贴 OpenAI API Key (sk-...)" style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;background:#fff">
-          <button class="btn btn-sm btn-primary" onclick="EnglishModule.saveApiKey()">保存</button>
-        </div>
-        <div id="eng-apikey-status" style="font-size:12px;margin-top:6px;color:var(--text-2)"></div>
-        <div style="margin-top:6px">
-          <label style="font-size:12px;color:var(--text-2);display:flex;align-items:center;gap:6px;cursor:pointer">
-            <input type="checkbox" id="eng-use-whisper" onchange="EnglishModule.onProviderChange()" style="cursor:pointer">
-            优先使用 Whisper API（不勾选则使用浏览器内置识别，仅 Chrome 支持）
-          </label>
-        </div>
-        <div id="eng-apikey-toggle" style="margin-top:8px;display:none">
-          <button class="btn btn-sm btn-outline" onclick="EnglishModule.clearApiKey()">🗑️ 清除 API Key</button>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-title">📝 今日练习记录</div>
-        <div id="eng-practice-log" style="font-size:13px"></div>
-      </div>
-    </section>
-
-    <!-- 4. 饮料记录 -->
+    <!-- 3. 饮料记录 -->
     <section class="tab-section" id="tab-drink">
       <div class="card">
         <div class="date-nav">
@@ -511,8 +452,8 @@ const UI = {
 
 /* ==================== 路由 ==================== */
 const Router = {
-  titles:{sleep:'每日睡眠',news:'每日新闻',english:'旅行英语',drink:'饮料记录',feel:'每日感受'},
-  emojis:{sleep:'🌙',news:'📰',english:'✈️',drink:'🥤',feel:'💭'},
+  titles:{sleep:'每日睡眠',news:'每日新闻',drink:'饮料记录',feel:'每日感受'},
+  emojis:{sleep:'🌙',news:'📰',drink:'🥤',feel:'💭'},
   current:'sleep',
   switch(tab){
     if(!Router.titles[tab])return;
@@ -524,7 +465,6 @@ const Router = {
     document.getElementById('header-emoji').textContent=Router.emojis[tab];
     if(tab==='sleep')SleepModule.renderChart();
     if(tab==='news')NewsModule.load();
-    if(tab==='english')EnglishModule.render();
     if(tab==='drink'){DrinkModule.renderChart();DrinkModule.renderMonthOverview();}
     if(tab==='feel')FeelModule.render();
   }
@@ -604,37 +544,29 @@ const SleepModule = {
 
 /* ==================== 2. 每日新闻 ==================== */
 const NewsModule = {
-  RSS_SOURCES:[
-    'https://rsshub.app/cls/telegraph',
-    'https://rsshub.app/36kr/newsflashes',
-    'https://rsshub.app/wallstreetcn/news/global',
-    'https://rsshub.app/jin10/flash'
-  ],
-  HOT_API:'https://api-hot.imsyy.top',
+  API_BASE:'https://60s.viki.moe',
   cache:null,
   loading:false,
   init(){
-    NewsModule.cache=DB.get('wb_news_cache',{version:1,news:null,summary:null,fetchedAt:null,date:null});
+    NewsModule.cache=DB.get('wb_news_cache',{version:2,news:null,summary:null,tip:null,fetchedAt:null,date:null});
     NewsModule.render();
   },
   async load(){
     if(NewsModule.loading)return;
     const today=Utils.todayStr();
-    // 当天已缓存则直接显示
-    if(NewsModule.cache.news&&NewsModule.cache.date===today){
+    if(NewsModule.cache.news&&NewsModule.cache.date===today&&NewsModule.cache.version===2){
       NewsModule.render();return;
     }
     NewsModule.loading=true;
-    document.getElementById('news-list').innerHTML='<div class="loading"><div class="spinner"></div>加载中...</div>';
+    document.getElementById('news-list').innerHTML='<div class="loading"><div class="spinner"></div>正在加载新闻...</div>';
     document.getElementById('news-summary').style.display='none';
     try{
-      const news=await NewsModule.fetchAllRSS();
-      const summary=NewsModule.genSummary(news);
-      NewsModule.cache={version:1,news,summary,fetchedAt:new Date().toISOString(),date:today};
+      const data=await NewsModule.fetchAll();
+      const summary=NewsModule.genSummary(data.news);
+      NewsModule.cache={version:2,news:data.news,summary,tip:data.tip,fetchedAt:new Date().toISOString(),date:today};
       DB.set('wb_news_cache',NewsModule.cache);
       NewsModule.render();
     }catch(e){
-      // 兜底：显示缓存
       if(NewsModule.cache.news){
         Utils.showToast('网络异常，显示缓存数据');
         NewsModule.render();
@@ -644,51 +576,64 @@ const NewsModule = {
     }
     NewsModule.loading=false;
   },
-  async fetchAllRSS(){
-    // 三级兜底：allorigins → rss2json → 直接fetch
-    const results=await Promise.allSettled(NewsModule.RSS_SOURCES.map(src=>NewsModule.fetchViaAllorigins(src)));
-    let allNews=results.filter(r=>r.status==='fulfilled').flatMap(r=>r.value);
-    if(allNews.length===0){
-      // 尝试rss2json
-      const r2=await Promise.allSettled(NewsModule.RSS_SOURCES.map(src=>NewsModule.fetchViaRss2Json(src)));
-      allNews=r2.filter(r=>r.status==='fulfilled').flatMap(r=>r.value);
-    }
-    if(allNews.length===0)throw new Error('All sources failed');
-    // 去重 + 排序
-    const seen=new Set();allNews=allNews.filter(n=>{if(seen.has(n.title))return false;seen.add(n.title);return true;});
-    allNews.sort((a,b)=>new Date(b.pubDate||0)-new Date(a.pubDate||0));
-    return allNews.slice(0,40);
+  async fetchAll(){
+    // 并行请求三个端点，任一成功即可
+    const [r60s,rBaidu,rToutiao]=await Promise.allSettled([
+      NewsModule.fetch60s(),
+      NewsModule.fetchBaidu(),
+      NewsModule.fetchToutiao()
+    ]);
+    let news=[];
+    let tip='';
+    if(r60s.status==='fulfilled'){news=news.concat(r60s.value.news);tip=r60s.value.tip||'';}
+    if(rBaidu.status==='fulfilled')news=news.concat(rBaidu.value);
+    if(rToutiao.status==='fulfilled')news=news.concat(rToutiao.value);
+    if(news.length===0)throw new Error('All sources failed');
+    // 去重
+    const seen=new Set();
+    news=news.filter(n=>{if(seen.has(n.title))return false;seen.add(n.title);return true;});
+    return{news:news.slice(0,50),tip};
   },
-  async fetchViaAllorigins(rssUrl){
-    const proxy=`https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`;
-    const res=await Utils.safeFetch(proxy);
-    const xml=await res.text();
-    return NewsModule.parseRSS(xml);
+  async fetch60s(){
+    const res=await Utils.safeFetch(NewsModule.API_BASE+'/v2/60s',{timeout:12000});
+    const d=await res.json();
+    if(d.code!==200)throw new Error('60s API error');
+    const news=(d.data.news||[]).map((t,i)=>({
+      title:t,
+      summary:'',
+      pubDate:d.data.created_at?new Date(d.data.created_at).toISOString():new Date().toISOString(),
+      link:d.data.link||'',
+      source:'每天60秒'
+    }));
+    return{news,tip:d.data.tip||''};
   },
-  async fetchViaRss2Json(rssUrl){
-    const api=`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}&count=20`;
-    const res=await Utils.safeFetch(api);
-    const data=await res.json();
-    if(data.status!=='ok')throw new Error('rss2json error');
-    return(data.items||[]).map(it=>({title:it.title,summary:it.content?it.content.replace(/<[^>]+>/g,'').slice(0,150):'',pubDate:it.pubDate,link:it.link,source:NewsModule.srcName(rssUrl)}));
+  async fetchBaidu(){
+    const res=await Utils.safeFetch(NewsModule.API_BASE+'/v2/baidu/hot',{timeout:12000});
+    const d=await res.json();
+    if(d.code!==200)throw new Error('baidu API error');
+    return(d.data||[]).slice(0,15).map(it=>({
+      title:it.title,
+      summary:(it.desc||'').slice(0,120),
+      pubDate:new Date().toISOString(),
+      link:it.url||'',
+      source:'百度热搜'
+    }));
   },
-  parseRSS(xml){
-    const doc=new DOMParser().parseFromString(xml,'text/xml');
-    return Array.from(doc.querySelectorAll('item')).slice(0,15).map(it=>{
-      const get=t=>{const e=it.querySelector(t);return e?e.textContent.trim():'';};
-      return{title:get('title'),summary:get('description').replace(/<[^>]+>/g,'').slice(0,150),pubDate:get('pubDate'),link:get('link'),source:'RSS'};
-    });
-  },
-  srcName(url){
-    if(url.includes('cls'))return'财联社';
-    if(url.includes('36kr'))return'36氪';
-    if(url.includes('wallstreetcn'))return'华尔街见闻';
-    if(url.includes('jin10'))return'金十';
-    return'RSS';
+  async fetchToutiao(){
+    const res=await Utils.safeFetch(NewsModule.API_BASE+'/v2/toutiao',{timeout:12000});
+    const d=await res.json();
+    if(d.code!==200)throw new Error('toutiao API error');
+    return(d.data||[]).slice(0,15).map(it=>({
+      title:it.title,
+      summary:'',
+      pubDate:new Date().toISOString(),
+      link:it.link||'',
+      source:'今日头条'
+    }));
   },
   genSummary(newsList){
     const freq={};
-    const stop=new Set(['今日','昨日','公司','市场','表示','目前','发布','宣布','相关','亿元','美元','记者','一线','快讯','消息']);
+    const stop=new Set(['今日','昨日','公司','市场','表示','目前','发布','宣布','相关','亿元','美元','记者','一线','快讯','消息','最新','报道','网友','中国']);
     newsList.forEach(n=>{
       const t=n.title||'';
       for(let len=2;len<=4;len++)for(let i=0;i<=t.length-len;i++){
@@ -699,643 +644,32 @@ const NewsModule = {
     return Object.entries(freq).filter(([,c])=>c>=2).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([w])=>w);
   },
   render(){
-    if(!NewsModule.cache.news){document.getElementById('news-list').innerHTML='<div class="empty">点击刷新加载今日新闻</div>';return;}
+    if(!NewsModule.cache.news){
+      document.getElementById('news-list').innerHTML='<div class="empty">点击「刷新」加载今日新闻</div>';
+      return;
+    }
     const t=NewsModule.cache.fetchedAt?new Date(NewsModule.cache.fetchedAt):null;
     document.getElementById('news-update-time').textContent=t?`更新于 ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`:'';
-    // 摘要
+    // 每日一言
     const sumBox=document.getElementById('news-summary');
-    if(NewsModule.cache.summary&&NewsModule.cache.summary.length>0){
+    if(NewsModule.cache.tip){
       sumBox.style.display='block';
-      sumBox.innerHTML=`<div class="s-title">今日市场关键词</div>${NewsModule.cache.summary.map(w=>`<span class="tag" style="background:#fff3cd">${w}</span>`).join('')}`;
+      sumBox.innerHTML=`<div class="s-title">💡 每日一句</div><div style="font-size:13px;color:var(--text-2);line-height:1.5;padding:4px 0">${NewsModule.cache.tip}</div>${NewsModule.cache.summary&&NewsModule.cache.summary.length>0?`<div class="s-title" style="margin-top:8px">🔥 今日关键词</div>${NewsModule.cache.summary.map(w=>`<span class="tag" style="background:#fff3cd">${w}</span>`).join('')}`:''}`;
+    }else if(NewsModule.cache.summary&&NewsModule.cache.summary.length>0){
+      sumBox.style.display='block';
+      sumBox.innerHTML=`<div class="s-title">🔥 今日关键词</div>${NewsModule.cache.summary.map(w=>`<span class="tag" style="background:#fff3cd">${w}</span>`).join('')}`;
     }else{sumBox.style.display='none';}
     // 列表
     document.getElementById('news-list').innerHTML=NewsModule.cache.news.map(n=>{
       const time=n.pubDate?new Date(n.pubDate):null;
       const timeStr=time?`${String(time.getHours()).padStart(2,'0')}:${String(time.getMinutes()).padStart(2,'0')}`:'';
-      return`<div class="news-item"><div class="n-title">${n.title}</div>${n.summary?`<div class="n-summary">${n.summary}</div>`:''}<div class="n-meta"><span class="n-source">${n.source||'RSS'}</span>${timeStr?`<span>${timeStr}</span>`:''}${n.link?`<a href="${n.link}" target="_blank" style="color:var(--primary);text-decoration:none">查看全文 ›</a>`:''}</div></div>`;
+      return`<div class="news-item"><div class="n-title">${n.title}</div>${n.summary?`<div class="n-summary">${n.summary}</div>`:''}<div class="n-meta"><span class="n-source">${n.source||''}</span>${timeStr?`<span>${timeStr}</span>`:''}${n.link?`<a href="${n.link}" target="_blank" style="color:var(--primary);text-decoration:none">查看全文 ›</a>`:''}</div></div>`;
     }).join('');
   },
-  refresh(){NewsModule.cache={version:1,news:null,summary:null,fetchedAt:null,date:null};DB.set('wb_news_cache',NewsModule.cache);NewsModule.load();}
-};
-
-/* ==================== 3. 英语学习（词库+词典+文章+口语） ==================== */
-const EnglishModule = {
-  VOCAB:[
-    {word:"passport",phonetic:"/ˈpɑːspɔːt/",meaning:"n. 护照",example:"Don't forget to bring your passport to the airport."},
-    {word:"boarding pass",phonetic:"/ˈbɔːdɪŋ pɑːs/",meaning:"n. 登机牌",example:"Please show your boarding pass at the gate."},
-    {word:"check-in",phonetic:"/tʃek ɪn/",meaning:"n./v. 办理登机手续",example:"The check-in counter opens two hours before departure."},
-    {word:"departure",phonetic:"/dɪˈpɑːtʃə/",meaning:"n. 出发；起飞",example:"The departure time has been changed to 3 PM."},
-    {word:"arrival",phonetic:"/əˈraɪvl/",meaning:"n. 到达",example:"Our arrival in Tokyo is scheduled for midnight."},
-    {word:"luggage",phonetic:"/ˈlʌɡɪdʒ/",meaning:"n. 行李",example:"How much luggage can I bring on the plane?"},
-    {word:"carry-on",phonetic:"/ˈkæri ɒn/",meaning:"n. 随身行李",example:"You can bring one carry-on bag on board."},
-    {word:"baggage claim",phonetic:"/ˈbæɡɪdʒ kleɪm/",meaning:"n. 行李提取处",example:"Meet me at the baggage claim area."},
-    {word:"gate",phonetic:"/ɡeɪt/",meaning:"n. 登机口",example:"Our gate number is B12."},
-    {word:"terminal",phonetic:"/ˈtɜːmɪnl/",meaning:"n. 航站楼",example:"The international terminal is across the street."},
-    {word:"layover",phonetic:"/ˈleɪəʊvə/",meaning:"n. 中转停留",example:"We have a three-hour layover in Singapore."},
-    {word:"direct flight",phonetic:"/dəˈrekt flaɪt/",meaning:"n. 直飞航班",example:"I prefer a direct flight to save time."},
-    {word:"customs",phonetic:"/ˈkʌstəmz/",meaning:"n. 海关",example:"We need to go through customs after landing."},
-    {word:"visa",phonetic:"/ˈviːzə/",meaning:"n. 签证",example:"You need a visa to enter the country."},
-    {word:"itinerary",phonetic:"/aɪˈtɪnərəri/",meaning:"n. 行程表",example:"Here is our travel itinerary for the week."},
-    {word:"destination",phonetic:"/ˌdestɪˈneɪʃn/",meaning:"n. 目的地",example:"Paris is a popular tourist destination."},
-    {word:"souvenir",phonetic:"/ˌsuːvəˈnɪə/",meaning:"n. 纪念品",example:"I bought a souvenir for my mother."},
-    {word:"tourist attraction",phonetic:"/ˈtʊərɪst əˈtrækʃn/",meaning:"n. 旅游景点",example:"The museum is a famous tourist attraction."},
-    {word:"guidebook",phonetic:"/ˈɡaɪdbʊk/",meaning:"n. 旅游指南",example:"I bought a guidebook before the trip."},
-    {word:"tour guide",phonetic:"/tʊə ɡaɪd/",meaning:"n. 导游",example:"Our tour guide speaks three languages."},
-    {word:"excursion",phonetic:"/ɪkˈskɜːʃn/",meaning:"n. 短途旅行",example:"We booked a boat excursion to the island."},
-    {word:"adventure",phonetic:"/ədˈventʃə/",meaning:"n. 冒险",example:"Traveling alone is a great adventure."},
-    {word:"explore",phonetic:"/ɪkˈsplɔː/",meaning:"v. 探索",example:"We love to explore new cities on foot."},
-    {word:"wander",phonetic:"/ˈwɒndə/",meaning:"v. 漫游",example:"We wandered through the old town all afternoon."},
-    {word:"scenic",phonetic:"/ˈsiːnɪk/",meaning:"adj. 风景优美的",example:"The train ride offers scenic views of the mountains."},
-    {word:"breathtaking",phonetic:"/ˈbreθteɪkɪŋ/",meaning:"adj. 令人惊叹的",example:"The view from the top was breathtaking."},
-    {word:"spectacular",phonetic:"/spekˈtækjələ/",meaning:"adj. 壮观的",example:"The sunset over the ocean was spectacular."},
-    {word:"charming",phonetic:"/ˈtʃɑːmɪŋ/",meaning:"adj. 迷人的",example:"We stayed in a charming little village."},
-    {word:"picturesque",phonetic:"/ˌpɪktʃəˈresk/",meaning:"adj. 如画般的",example:"The countryside is truly picturesque."},
-    {word:"landmark",phonetic:"/ˈlændmɑːk/",meaning:"n. 地标",example:"The Eiffel Tower is a famous landmark."},
-    {word:"monument",phonetic:"/ˈmɒnjumənt/",meaning:"n. 纪念碑",example:"The monument was built in 1850."},
-    {word:"cathedral",phonetic:"/kəˈθiːdrəl/",meaning:"n. 大教堂",example:"The cathedral dates back to the 12th century."},
-    {word:"castle",phonetic:"/ˈkɑːsl/",meaning:"n. 城堡",example:"We visited a medieval castle on the hill."},
-    {word:"museum",phonetic:"/mjuˈziːəm/",meaning:"n. 博物馆",example:"The museum is closed on Mondays."},
-    {word:"gallery",phonetic:"/ˈɡæləri/",meaning:"n. 美术馆",example:"The art gallery has a new exhibition."},
-    {word:"fountain",phonetic:"/ˈfaʊntən/",meaning:"n. 喷泉",example:"We met at the fountain in the square."},
-    {word:"plaza",phonetic:"/ˈplɑːzə/",meaning:"n. 广场",example:"The plaza was full of tourists."},
-    {word:"market",phonetic:"/ˈmɑːkɪt/",meaning:"n. 市场",example:"The local market sells fresh fruit and vegetables."},
-    {word:"bazaar",phonetic:"/bəˈzɑː/",meaning:"n. 集市",example:"The bazaar was a maze of narrow streets."},
-    {word:"cuisine",phonetic:"/kwɪˈziːn/",meaning:"n. 烹饪；菜系",example:"Italian cuisine is famous worldwide."},
-    {word:"delicacy",phonetic:"/ˈdelɪkəsi/",meaning:"n. 美味佳肴",example:"Sushi is a Japanese delicacy."},
-    {word:"local specialty",phonetic:"/ˈləʊkl ˈspeʃəlti/",meaning:"n. 当地特产",example:"This restaurant serves local specialties."},
-    {word:"appetizer",phonetic:"/ˈæpɪtaɪzə/",meaning:"n. 开胃菜",example:"We ordered two appetizers to share."},
-    {word:"beverage",phonetic:"/ˈbevərɪdʒ/",meaning:"n. 饮料",example:"What beverage would you like with your meal?"},
-    {word:"dessert",phonetic:"/dɪˈzɜːt/",meaning:"n. 甜点",example:"The chocolate cake is our best dessert."},
-    {word:"buffet",phonetic:"/ˈbʊfeɪ/",meaning:"n. 自助餐",example:"The hotel offers a breakfast buffet."},
-    {word:"tip",phonetic:"/tɪp/",meaning:"n./v. 小费",example:"It's customary to tip 15% in restaurants here."},
-    {word:"bill",phonetic:"/bɪl/",meaning:"n. 账单",example:"Could we have the bill, please?"},
-    {word:"reservation",phonetic:"/ˌrezəˈveɪʃn/",meaning:"n. 预订",example:"I have a reservation for two at 7 PM."},
-    {word:"book",phonetic:"/bʊk/",meaning:"v. 预订",example:"I want to book a room for three nights."},
-    {word:"accommodation",phonetic:"/əˌkɒməˈdeɪʃn/",meaning:"n. 住宿",example:"We need to find accommodation for tonight."},
-    {word:"hostel",phonetic:"/ˈhɒstl/",meaning:"n. 青年旅舍",example:"Staying at a hostel is a great way to meet travelers."},
-    {word:"inn",phonetic:"/ɪn/",meaning:"n. 小旅馆",example:"We stayed at a cozy inn in the countryside."},
-    {word:"reception",phonetic:"/rɪˈsepʃn/",meaning:"n. 前台",example:"Please pick up your key at reception."},
-    {word:"amenities",phonetic:"/əˈmiːnətiz/",meaning:"n. 设施",example:"The hotel amenities include a pool and gym."},
-    {word:"room service",phonetic:"/ruːm ˈsɜːvɪs/",meaning:"n. 客房服务",example:"I ordered breakfast through room service."},
-    {word:"housekeeping",phonetic:"/ˈhaʊskiːpɪŋ/",meaning:"n. 客房清洁",example:"Housekeeping comes every morning at 9."},
-    {word:"checkout",phonetic:"/ˈtʃekaʊt/",meaning:"n. 退房",example:"Checkout is at 11 AM."},
-    {word:"concierge",phonetic:"/ˌkɒnsiˈeəʒ/",meaning:"n. 礼宾部",example:"The concierge can help you book tickets."},
-    {word:"subway",phonetic:"/ˈsʌbweɪ/",meaning:"n. 地铁",example:"Take the subway to the city center."},
-    {word:"platform",phonetic:"/ˈplætfɔːm/",meaning:"n. 站台",example:"The train departs from platform 5."},
-    {word:"ticket",phonetic:"/ˈtɪkɪt/",meaning:"n. 车票",example:"I need to buy a one-way ticket."},
-    {word:"fare",phonetic:"/feə/",meaning:"n. 票价",example:"The bus fare is two dollars."},
-    {word:"transfer",phonetic:"/trænsˈfɜː/",meaning:"n./v. 换乘",example:"You need to transfer at the next station."},
-    {word:"commute",phonetic:"/kəˈmjuːt/",meaning:"n./v. 通勤",example:"I commute by train every day."},
-    {word:"cab",phonetic:"/kæb/",meaning:"n. 出租车",example:"Let's take a cab to the airport."},
-    {word:"ride",phonetic:"/raɪd/",meaning:"n./v. 乘坐",example:"The ride takes about 20 minutes."},
-    {word:"route",phonetic:"/ruːt/",meaning:"n. 路线",example:"This is the fastest route to the beach."},
-    {word:"direction",phonetic:"/dəˈrekʃn/",meaning:"n. 方向",example:"Can you give me directions to the station?"},
-    {word:"map",phonetic:"/mæp/",meaning:"n. 地图",example:"Let me check the map on my phone."},
-    {word:"navigate",phonetic:"/ˈnævɪɡeɪt/",meaning:"v. 导航",example:"I used GPS to navigate the city."},
-    {word:"lost",phonetic:"/lɒst/",meaning:"adj. 迷路的",example:"We got lost in the old town."},
-    {word:"landmark",phonetic:"/ˈlændmɑːk/",meaning:"n. 地标",example:"Look for the tall building as a landmark."},
-    {word:"intersection",phonetic:"/ˌɪntəˈsekʃn/",meaning:"n. 十字路口",example:"Turn left at the intersection."},
-    {word:"sidewalk",phonetic:"/ˈsaɪdwɔːk/",meaning:"n. 人行道",example:"Watch out for bikes on the sidewalk."},
-    {word:"pedestrian",phonetic:"/pəˈdestriən/",meaning:"n. 行人",example:"This is a pedestrian-only street."},
-    {word:"currency",phonetic:"/ˈkʌrənsi/",meaning:"n. 货币",example:"What currency do they use here?"},
-    {word:"exchange rate",phonetic:"/ɪksˈtʃeɪndʒ reɪt/",meaning:"n. 汇率",example:"The exchange rate is very good today."},
-    {word:"cash",phonetic:"/kæʃ/",meaning:"n. 现金",example:"Do you accept cash?"},
-    {word:"credit card",phonetic:"/ˈkredɪt kɑːd/",meaning:"n. 信用卡",example:"Can I pay by credit card?"},
-    {word:"receipt",phonetic:"/rɪˈsiːt/",meaning:"n. 收据",example:"Please keep the receipt for your records."},
-    {word:"refund",phonetic:"/ˈriːfʌnd/",meaning:"n./v. 退款",example:"I'd like a refund for this ticket."},
-    {word:"discount",phonetic:"/ˈdɪskaʊnt/",meaning:"n. 折扣",example:"Is there a discount for students?"},
-    {word:"bargain",phonetic:"/ˈbɑːɡɪn/",meaning:"n./v. 讨价还价",example:"You can bargain at the local market."},
-    {word:"duty-free",phonetic:"/ˌdjuːti ˈfriː/",meaning:"adj. 免税的",example:"I bought perfume at the duty-free shop."},
-    {word:"phrasebook",phonetic:"/ˈfreɪzbʊk/",meaning:"n. 常用语手册",example:"I bought a phrasebook for the trip."},
-    {word:"translate",phonetic:"/trænsˈleɪt/",meaning:"v. 翻译",example:"Can you translate this for me?"},
-    {word:"fluent",phonetic:"/ˈfluːənt/",meaning:"adj. 流利的",example:"She is fluent in three languages."},
-    {word:"accent",phonetic:"/ˈæksənt/",meaning:"n. 口音",example:"He speaks English with a French accent."},
-    {word:"gesture",phonetic:"/ˈdʒestʃə/",meaning:"n. 手势",example:"I used hand gestures to communicate."},
-    {word:"misunderstand",phonetic:"/ˌmɪsʌndəˈstænd/",meaning:"v. 误解",example:"I misunderstood the directions."},
-    {word:"communicate",phonetic:"/kəˈmjuːnɪkeɪt/",meaning:"v. 交流",example:"We managed to communicate despite the language barrier."},
-    {word:"delay",phonetic:"/dɪˈleɪ/",meaning:"n./v. 延误",example:"Our flight was delayed by two hours."},
-    {word:"cancel",phonetic:"/ˈkænsl/",meaning:"v. 取消",example:"The airline canceled our flight."},
-    {word:"refund",phonetic:"/ˈriːfʌnd/",meaning:"n./v. 退款",example:"Can I get a refund for the canceled tour?"},
-    {word:"emergency",phonetic:"/iˈmɜːdʒənsi/",meaning:"n. 紧急情况",example:"Call this number in case of emergency."},
-    {word:"pharmacy",phonetic:"/ˈfɑːməsi/",meaning:"n. 药店",example:"I need to find a pharmacy nearby."},
-    {word:"hospital",phonetic:"/ˈhɒspɪtl/",meaning:"n. 医院",example:"The hospital is on the next street."},
-    {word:"embassy",phonetic:"/ˈembəsi/",meaning:"n. 大使馆",example:"Contact the embassy if you lose your passport."},
-    {word:"insurance",phonetic:"/ɪnˈʃʊərəns/",meaning:"n. 保险",example:"Travel insurance is highly recommended."},
-    {word:"theft",phonetic:"/θeft/",meaning:"n. 偷窃",example:"Report the theft to the police immediately."},
-    {word:"lost",phonetic:"/lɒst/",meaning:"adj. 丢失的",example:"I lost my wallet on the train."},
-    {word:"found",phonetic:"/faʊnd/",meaning:"v. 找到",example:"Someone found my phone and returned it."},
-    {word:"help",phonetic:"/help/",meaning:"n./v. 帮助",example:"Can you help me find this address?"},
-    {word:"assist",phonetic:"/əˈsɪst/",meaning:"v. 协助",example:"The staff will assist you with your bags."},
-    {word:"recommend",phonetic:"/ˌrekəˈmend/",meaning:"v. 推荐",example:"Can you recommend a good restaurant?"},
-    {word:"suggest",phonetic:"/səˈdʒest/",meaning:"v. 建议",example:"I suggest visiting the museum in the morning."},
-    {word:"prefer",phonetic:"/prɪˈfɜː/",meaning:"v. 更喜欢",example:"I prefer traveling by train."},
-    {word:"available",phonetic:"/əˈveɪləbl/",meaning:"adj. 可用的",example:"Are there any rooms available tonight?"},
-    {word:"confirm",phonetic:"/kənˈfɜːm/",meaning:"v. 确认",example:"Please confirm your reservation by email."},
-    {word:"schedule",phonetic:"/ˈʃedjuːl/",meaning:"n. 时间表",example:"Let's check the train schedule."},
-    {word:"morning",phonetic:"/ˈmɔːnɪŋ/",meaning:"n. 早上",example:"We'll leave early in the morning."},
-    {word:"afternoon",phonetic:"/ˌɑːftəˈnuːn/",meaning:"n. 下午",example:"The tour starts in the afternoon."},
-    {word:"evening",phonetic:"/ˈiːvnɪŋ/",meaning:"n. 晚上",example:"Let's meet this evening for dinner."},
-    {word:"midnight",phonetic:"/ˈmɪdnaɪt/",meaning:"n. 午夜",example:"Our flight lands at midnight."},
-    {word:"dawn",phonetic:"/dɔːn/",meaning:"n. 黎明",example:"We woke up at dawn to see the sunrise."},
-    {word:"sunset",phonetic:"/ˈsʌnset/",meaning:"n. 日落",example:"The sunset over the ocean is beautiful."},
-    {word:"weekend",phonetic:"/ˌwiːkˈend/",meaning:"n. 周末",example:"We're going away for the weekend."},
-    {word:"weekday",phonetic:"/ˈwiːkdeɪ/",meaning:"n. 工作日",example:"The museum is less crowded on weekdays."},
-    {word:"season",phonetic:"/ˈsiːzn/",meaning:"n. 季节",example:"Summer is the peak tourist season."},
-    {word:"weather",phonetic:"/ˈweðə/",meaning:"n. 天气",example:"The weather is perfect for sightseeing."},
-    {word:"sunny",phonetic:"/ˈsʌni/",meaning:"adj. 晴朗的",example:"It's a sunny day, perfect for the beach."},
-    {word:"cloudy",phonetic:"/ˈklaʊdi/",meaning:"adj. 多云的",example:"It's a bit cloudy today."},
-    {word:"rainy",phonetic:"/ˈreɪni/",meaning:"adj. 下雨的",example:"Bring an umbrella, it might be rainy."},
-    {word:"windy",phonetic:"/ˈwɪndi/",meaning:"adj. 有风的",example:"It's too windy for a boat trip."},
-    {word:"foggy",phonetic:"/ˈfɒɡi/",meaning:"adj. 有雾的",example:"The mountains are foggy this morning."},
-    {word:"temperature",phonetic:"/ˈtemprətʃə/",meaning:"n. 温度",example:"The temperature drops at night."},
-    {word:"comfortable",phonetic:"/ˈkʌmfətəbl/",meaning:"adj. 舒适的",example:"The hotel room is very comfortable."},
-    {word:"convenient",phonetic:"/kənˈviːniənt/",meaning:"adj. 方便的",example:"The location is very convenient for sightseeing."},
-    {word:"spacious",phonetic:"/ˈspeɪʃəs/",meaning:"adj. 宽敞的",example:"The hotel room is quite spacious."},
-    {word:"cozy",phonetic:"/ˈkəʊzi/",meaning:"adj. 温馨的",example:"The cafe has a cozy atmosphere."},
-    {word:"luxurious",phonetic:"/lʌɡˈʒʊəriəs/",meaning:"adj. 奢华的",example:"We stayed at a luxurious resort."},
-    {word:"budget",phonetic:"/ˈbʌdʒɪt/",meaning:"n. 预算",example:"We're traveling on a tight budget."},
-    {word:"affordable",phonetic:"/əˈfɔːdəbl/",meaning:"adj. 负担得起的",example:"The food here is affordable and delicious."},
-    {word:"expensive",phonetic:"/ɪkˈspensɪv/",meaning:"adj. 昂贵的",example:"Tokyo can be quite expensive."},
-    {word:"cheap",phonetic:"/tʃiːp/",meaning:"adj. 便宜的",example:"Street food is cheap and tasty."},
-    {word:"free",phonetic:"/friː/",meaning:"adj. 免费的",example:"Admission to the park is free."},
-    {word:"price",phonetic:"/praɪs/",meaning:"n. 价格",example:"What's the price of this ticket?"},
-    {word:"cost",phonetic:"/kɒst/",meaning:"n./v. 花费",example:"How much does the tour cost?"},
-    {word:"fee",phonetic:"/fiː/",meaning:"n. 费用",example:"There's an entrance fee for the museum."},
-    {word:"charge",phonetic:"/tʃɑːdʒ/",meaning:"n./v. 收费",example:"Do they charge for wifi?"},
-    {word:"camera",phonetic:"/ˈkæmərə/",meaning:"n. 相机",example:"Don't forget your camera!"},
-    {word:"photo",phonetic:"/ˈfəʊtəʊ/",meaning:"n. 照片",example:"Let's take a photo here."},
-    {word:"snapshot",phonetic:"/ˈsnæpʃɒt/",meaning:"n. 快照",example:"I took a quick snapshot of the sunset."},
-    {word:"view",phonetic:"/vjuː/",meaning:"n. 景色",example:"The view from the top is amazing."},
-    {word:"landscape",phonetic:"/ˈlændskeɪp/",meaning:"n. 风景",example:"The landscape was stunning."},
-    {word:"sunrise",phonetic:"/ˈsʌnraɪz/",meaning:"n. 日出",example:"We climbed the mountain to see the sunrise."},
-    {word:"beach",phonetic:"/biːtʃ/",meaning:"n. 海滩",example:"The beach was crowded with tourists."},
-    {word:"island",phonetic:"/ˈaɪlənd/",meaning:"n. 岛屿",example:"We took a ferry to the island."},
-    {word:"mountain",phonetic:"/ˈmaʊntən/",meaning:"n. 山",example:"The mountains are covered in snow."},
-    {word:"valley",phonetic:"/ˈvæli/",meaning:"n. 山谷",example:"The valley is beautiful in spring."},
-    {word:"waterfall",phonetic:"/ˈwɔːtəfɔːl/",meaning:"n. 瀑布",example:"The waterfall is a must-see attraction."},
-    {word:"forest",phonetic:"/ˈfɒrɪst/",meaning:"n. 森林",example:"We hiked through a dense forest."},
-    {word:"trail",phonetic:"/treɪl/",meaning:"n. 小径",example:"This hiking trail is very popular."},
-    {word:"hike",phonetic:"/haɪk/",meaning:"n./v. 徒步",example:"Let's go for a hike in the mountains."},
-    {word:"camp",phonetic:"/kæmp/",meaning:"n./v. 露营",example:"We camped by the lake overnight."},
-    {word:"tent",phonetic:"/tent/",meaning:"n. 帐篷",example:"We set up the tent before dark."},
-    {word:"ferry",phonetic:"/ˈferi/",meaning:"n. 渡轮",example:"The ferry crosses the channel every hour."},
-    {word:"cruise",phonetic:"/kruːz/",meaning:"n. 邮轮",example:"We went on a river cruise at sunset."},
-    {word:"yacht",phonetic:"/jɒt/",meaning:"n. 游艇",example:"They rented a yacht for the day."},
-    {word:"bicycle",phonetic:"/ˈbaɪsɪkl/",meaning:"n. 自行车",example:"We rented bicycles to explore the city."},
-    {word:"rent",phonetic:"/rent/",meaning:"n./v. 租",example:"We decided to rent a car for the trip."},
-    {word:"passport control",phonetic:"/ˈpɑːspɔːt kənˈtrəʊl/",meaning:"n. 护照检查",example:"Please proceed to passport control."},
-    {word:"security check",phonetic:"/sɪˈkjʊərəti tʃek/",meaning:"n. 安检",example:"Please remove your shoes for the security check."},
-    {word:"duty",phonetic:"/ˈdjuːti/",meaning:"n. 关税",example:"You may need to pay duty on certain goods."},
-    {word:"declare",phonetic:"/dɪˈkleə/",meaning:"v. 申报",example:"Do you have anything to declare?"},
-    {word:"prohibited",phonetic:"/prəˈhɪbɪtɪd/",meaning:"adj. 禁止的",example:"These items are prohibited on the plane."},
-    {word:"allow",phonetic:"/əˈlaʊ/",meaning:"v. 允许",example:"Are pets allowed in the hotel?"},
-    {word:"permit",phonetic:"/pəˈmɪt/",meaning:"n./v. 许可",example:"You need a permit to hike this trail."},
-    {word:"rule",phonetic:"/ruːl/",meaning:"n. 规则",example:"Please follow the park rules."},
-    {word:"regulation",phonetic:"/ˌreɡjuˈleɪʃn/",meaning:"n. 规定",example:"Check the visa regulations before traveling."},
-    {word:"friendly",phonetic:"/ˈfrendli/",meaning:"adj. 友好的",example:"The locals are very friendly to tourists."},
-    {word:"welcome",phonetic:"/ˈwelkəm/",meaning:"n./v. 欢迎",example:"You're welcome to stay with us."},
-    {word:"greet",phonetic:"/ɡriːt/",meaning:"v. 问候",example:"The host greeted us warmly."},
-    {word:"hospitality",phonetic:"/ˌhɒspɪˈtæləti/",meaning:"n. 好客",example:"I was impressed by their hospitality."},
-    {word:"culture",phonetic:"/ˈkʌltʃə/",meaning:"n. 文化",example:"Learning about the local culture is fascinating."},
-    {word:"tradition",phonetic:"/trəˈdɪʃn/",meaning:"n. 传统",example:"This festival is an old tradition."},
-    {word:"festival",phonetic:"/ˈfestɪvl/",meaning:"n. 节日",example:"We arrived during the summer festival."},
-    {word:"celebration",phonetic:"/ˌselɪˈbreɪʃn/",meaning:"n. 庆祝",example:"The celebration lasted all night."},
-    {word:"parade",phonetic:"/pəˈreɪd/",meaning:"n. 游行",example:"The parade went through the main street."},
-    {word:"fireworks",phonetic:"/ˈfaɪəwɜːks/",meaning:"n. 烟花",example:"The fireworks were spectacular."},
-    {word:"temple",phonetic:"/ˈtempl/",meaning:"n. 寺庙",example:"We visited an ancient Buddhist temple."},
-    {word:"shrine",phonetic:"/ʃraɪn/",meaning:"n. 神社",example:"The shrine is a sacred place."},
-    {word:"statue",phonetic:"/ˈstætʃuː/",meaning:"n. 雕像",example:"The statue stands in the center of the square."},
-    {word:"exhibition",phonetic:"/ˌeksɪˈbɪʃn/",meaning:"n. 展览",example:"The museum has a new art exhibition."},
-    {word:"performance",phonetic:"/pəˈfɔːməns/",meaning:"n. 表演",example:"We watched a traditional dance performance."},
-    {word:"concert",phonetic:"/ˈkɒnsət/",meaning:"n. 音乐会",example:"We bought tickets for a concert tonight."},
-    {word:"ticket office",phonetic:"/ˈtɪkɪt ˈɒfɪs/",meaning:"n. 售票处",example:"Buy tickets at the ticket office."},
-    {word:"queue",phonetic:"/kjuː/",meaning:"n./v. 排队",example:"We had to queue for an hour."},
-    {word:"crowded",phonetic:"/ˈkraʊdɪd/",meaning:"adj. 拥挤的",example:"The beach was very crowded."},
-    {word:"quiet",phonetic:"/ˈkwaɪət/",meaning:"adj. 安静的",example:"The village is peaceful and quiet."},
-    {word:"peaceful",phonetic:"/ˈpiːsfl/",meaning:"adj. 宁静的",example:"It's a peaceful little town."},
-    {word:"vibrant",phonetic:"/ˈvaɪbrənt/",meaning:"adj. 充满活力的",example:"The night market is vibrant and colorful."},
-    {word:"lively",phonetic:"/ˈlaɪvli/",meaning:"adj. 热闹的",example:"The square was lively on Saturday night."},
-    {word:"exciting",phonetic:"/ɪkˈsaɪtɪŋ/",meaning:"adj. 令人兴奋的",example:"The trip was full of exciting moments."},
-    {word:"memorable",phonetic:"/ˈmemərəbl/",meaning:"adj. 难忘的",example:"It was a truly memorable experience."},
-    {word:"unforgettable",phonetic:"/ˌʌnfəˈɡetəbl/",meaning:"adj. 难忘的",example:"The sunset was unforgettable."},
-    {word:"amazing",phonetic:"/əˈmeɪzɪŋ/",meaning:"adj. 令人惊叹的",example:"The food here is amazing!"},
-    {word:"awesome",phonetic:"/ˈɔːsəm/",meaning:"adj. 极好的",example:"The view from the top is awesome."},
-    {word:"fantastic",phonetic:"/fænˈtæstɪk/",meaning:"adj. 极好的",example:"We had a fantastic time in Bali."},
-    {word:"wonderful",phonetic:"/ˈwʌndəfl/",meaning:"adj. 美妙的",example:"What a wonderful trip!"},
-    {word:"delicious",phonetic:"/dɪˈlɪʃəs/",meaning:"adj. 美味的",example:"The local food is delicious."},
-    {word:"tasty",phonetic:"/ˈteɪsti/",meaning:"adj. 好吃的",example:"This street food is really tasty."},
-    {word:"fresh",phonetic:"/freʃ/",meaning:"adj. 新鲜的",example:"The seafood here is very fresh."},
-    {word:"spicy",phonetic:"/ˈspaɪsi/",meaning:"adj. 辣的",example:"Thai food can be quite spicy."},
-    {word:"sweet",phonetic:"/swiːt/",meaning:"adj. 甜的",example:"The dessert was too sweet for me."},
-    {word:"sour",phonetic:"/ˈsaʊə/",meaning:"adj. 酸的",example:"The soup has a sour taste."},
-    {word:"crispy",phonetic:"/ˈkrɪspi/",meaning:"adj. 脆的",example:"The fried chicken is crispy."},
-    {word:"grilled",phonetic:"/ɡrɪld/",meaning:"adj. 烤的",example:"I ordered grilled fish."},
-    {word:"steamed",phonetic:"/stiːmd/",meaning:"adj. 蒸的",example:"The dumplings are steamed."},
-    {word:"raw",phonetic:"/rɔː/",meaning:"adj. 生的",example:"Sushi is made with raw fish."},
-    {word:"vegetarian",phonetic:"/ˌvedʒəˈteəriən/",meaning:"adj./n. 素食的",example:"Do you have vegetarian options?"},
-    {word:"allergy",phonetic:"/ˈælədʒi/",meaning:"n. 过敏",example:"I have a peanut allergy."},
-    {word:"menu",phonetic:"/ˈmenjuː/",meaning:"n. 菜单",example:"Could we see the menu, please?"},
-    {word:"order",phonetic:"/ˈɔːdə/",meaning:"n./v. 点餐",example:"Are you ready to order?"},
-    {word:"waiter",phonetic:"/ˈweɪtə/",meaning:"n. 服务员",example:"The waiter brought us water."},
-    {word:"service",phonetic:"/ˈsɜːvɪs/",meaning:"n. 服务",example:"The service at this restaurant is excellent."},
-    {word:"delicious",phonetic:"/dɪˈlɪʃəs/",meaning:"adj. 美味的",example:"This dish is absolutely delicious."},
-    {word:"portion",phonetic:"/ˈpɔːʃn/",meaning:"n. 份量",example:"The portions are quite large here."},
-    {word:"takeaway",phonetic:"/ˈteɪkəweɪ/",meaning:"n. 外卖",example:"I'd like this for takeaway, please."},
-    {word:"breakfast",phonetic:"/ˈbrekfəst/",meaning:"n. 早餐",example:"Breakfast is included in the room price."},
-    {word:"lunch",phonetic:"/lʌntʃ/",meaning:"n. 午餐",example:"We had a quick lunch at a cafe."},
-    {word:"dinner",phonetic:"/ˈdɪnə/",meaning:"n. 晚餐",example:"Let's have dinner at that Italian place."},
-    {word:"snack",phonetic:"/snæk/",meaning:"n. 小吃",example:"I bought some snacks for the road."},
-    {word:"thirsty",phonetic:"/ˈθɜːsti/",meaning:"adj. 渴的",example:"I'm thirsty after the long walk."},
-    {word:"hungry",phonetic:"/ˈhʌŋɡri/",meaning:"adj. 饿的",example:"We're hungry, let's find a restaurant."},
-    {word:"rest",phonetic:"/rest/",meaning:"n./v. 休息",example:"Let's rest here for a while."},
-    {word:"relax",phonetic:"/rɪˈlæks/",meaning:"v. 放松",example:"I like to relax on the beach."},
-    {word:"tired",phonetic:"/ˈtaɪəd/",meaning:"adj. 累的",example:"I'm tired after the long flight."},
-    {word:"refreshed",phonetic:"/rɪˈfreʃt/",meaning:"adj. 精神焕发的",example:"I feel refreshed after a good night's sleep."},
-    {word:"jet lag",phonetic:"/ˈdʒet læɡ/",meaning:"n. 时差",example:"I'm suffering from jet lag."},
-    {word:"sunscreen",phonetic:"/ˈsʌnskriːn/",meaning:"n. 防晒霜",example:"Don't forget to apply sunscreen."},
-    {word:"souvenir shop",phonetic:"/ˈsuːvənɪə ʃɒp/",meaning:"n. 纪念品店",example:"There's a souvenir shop near the exit."},
-    {word:"restroom",phonetic:"/ˈrestruːm/",meaning:"n. 洗手间",example:"Where is the nearest restroom?"},
-    {word:"information desk",phonetic:"/ˌɪnfəˈmeɪʃn desk/",meaning:"n. 问询处",example:"Ask at the information desk for directions."},
-    {word:"sign",phonetic:"/saɪn/",meaning:"n. 标志",example:"Follow the signs to the exit."},
-    {word:"exit",phonetic:"/ˈeksɪt/",meaning:"n. 出口",example:"The exit is on your right."},
-    {word:"entrance",phonetic:"/ˈentrəns/",meaning:"n. 入口",example:"The entrance is around the corner."},
-    {word:"open",phonetic:"/ˈəʊpən/",meaning:"adj./v. 营业的",example:"What time does the museum open?"},
-    {word:"close",phonetic:"/kləʊz/",meaning:"v. 关门",example:"The shops close at 9 PM."},
-    {word:"early",phonetic:"/ˈɜːli/",meaning:"adv. 早",example:"We should arrive early to avoid crowds."},
-    {word:"late",phonetic:"/leɪt/",meaning:"adv. 晚",example:"The train is running late."},
-    {word:"on time",phonetic:"/ɒn taɪm/",meaning:"adv. 准时",example:"The flight departed on time."},
-    {word:"hurry",phonetic:"/ˈhʌri/",meaning:"n./v. 匆忙",example:"No hurry, we have plenty of time."},
-    {word:"wait",phonetic:"/weɪt/",meaning:"v. 等待",example:"Please wait here for a moment."},
-    {word:"meet",phonetic:"/miːt/",meaning:"v. 见面",example:"Let's meet at the hotel lobby."},
-    {word:"gather",phonetic:"/ˈɡæðə/",meaning:"v. 集合",example:"We'll gather at the entrance at 9 AM."},
-    {word:"depart",phonetic:"/dɪˈpɑːt/",meaning:"v. 出发",example:"The tour departs at 8 AM sharp."},
-    {word:"return",phonetic:"/rɪˈtɜːn/",meaning:"v. 返回",example:"We return to the hotel at 6 PM."},
-    {word:"abroad",phonetic:"/əˈbrɔːd/",meaning:"adv. 在国外",example:"I've never traveled abroad before."},
-    {word:"foreign",phonetic:"/ˈfɒrən/",meaning:"adj. 外国的",example:"It's fun to explore a foreign city."},
-    {word:"overseas",phonetic:"/ˌəʊvəˈsiːz/",meaning:"adv. 海外",example:"I bought this souvenir overseas."},
-    {word:"local",phonetic:"/ˈləʊkl/",meaning:"adj. 当地的",example:"Try the local cuisine."},
-    {word:"native",phonetic:"/ˈneɪtɪv/",meaning:"adj. 本地的",example:"She is a native speaker of French."},
-    {word:"stranger",phonetic:"/ˈstreɪndʒə/",meaning:"n. 陌生人",example:"A stranger helped us with directions."},
-    {word:"fellow traveler",phonetic:"/ˈfeləʊ ˈtrævələ/",meaning:"n. 同行者",example:"I met a fellow traveler on the train."},
-    {word:"group",phonetic:"/ɡruːp/",meaning:"n. 团队",example:"Our tour group has fifteen people."},
-    {word:"alone",phonetic:"/əˈləʊn/",meaning:"adv. 独自",example:"I often travel alone."},
-    {word:"together",phonetic:"/təˈɡeðə/",meaning:"adv. 一起",example:"Let's travel together next time."}
-  ],
-  TEMPLATES:[
-    {title:"At the Airport ✈️",template:"I arrived at the airport early for my {0}. First, I went to the {1} counter to drop off my {2}. The agent told me my {3} was at Gate B12. After passing through {4}, I finally reached the gate and waited for boarding.",slots:5},
-    {title:"Checking in at the Hotel 🏨",template:"We arrived at the hotel and went straight to {0}. 'I have a {1} for two nights,' I said. The receptionist gave us our key and explained the hotel {2}. She mentioned that {3} is available 24 hours and we should ask the {4} for any restaurant recommendations.",slots:5},
-    {title:"Ordering at a Restaurant 🍽️",template:"The {1} handed us the {0} and asked if we were ready to {2}. I ordered a {3} dish and my friend chose a vegetarian option. 'Is the food very {4}?' I asked. 'A little, but very tasty,' the waiter replied with a smile.",slots:5},
-    {title:"Asking for Directions 🗺️",template:"We were {0} in the old town, so I asked a {1} for help. 'Excuse me, can you give me {2} to the museum?' I showed him my {3}. He pointed us toward the {4} and said it was a ten-minute walk.",slots:5},
-    {title:"At the Train Station 🚆",template:"I looked at the departures {0} to find our train. 'We need to go to {1} 5,' I told my friend. I checked the {2} — it said the {3} was delayed. We decided to grab a {4} while waiting.",slots:5},
-    {title:"Exploring a New City 🏙️",template:"We woke up early to {0} the city. The guidebook recommended visiting the famous {1} first. The view from the top was {2}. After taking lots of {3}, we wandered through a {4} little street full of cafes.",slots:5},
-    {title:"Shopping at the Market 🛍️",template:"The local {0} was full of colorful stalls. I wanted to buy a {1} for my family. 'How much does this {2}?' I asked the vendor. He told me the {3} and I tried to {4} a little. We finally agreed on a good deal.",slots:5},
-    {title:"A Day at the Beach 🏖️",template:"The {0} was absolutely beautiful today. We brought {1} to protect our skin. The water was perfect for a swim. After lunch, we went on a boat {2} to a nearby {3}. The {4} was so peaceful and quiet.",slots:5},
-    {title:"Dealing with an Emergency 🚨",template:"I realized I had {0} my passport at the hotel. We rushed back but couldn't find it. The hotel staff suggested we contact the {1}. They also recommended calling our travel {2} company. Thankfully, someone had {3} it and turned it in. What a {4} experience!",slots:5},
-    {title:"Making New Friends 🤝",template:"At the hostel, I met a {0} from Australia. We started to {1} about our trips. She was {2} in Japanese culture. We decided to {3} dinner together at a local restaurant. It was an {4} evening full of laughter.",slots:5},
-    {title:"A Scenic Road Trip 🚗",template:"We decided to {0} a car for the weekend. The {1} took us through the mountains. Every turn revealed a {2} view. We stopped at a {3} village for lunch. The whole trip was truly {4}.",slots:5},
-    {title:"Visiting a Temple ⛩️",template:"The ancient {0} was a must-see {1}. We learned about the local {2} from our guide. The {3} told us to remove our shoes before entering. Inside, the atmosphere was {4} and full of incense.",slots:5}
-  ],
-  // 旅游口语句子库（按场景分类）
-  SPEAK_SENTENCES:[
-    {en:"Excuse me, where is the nearest subway station?",zh:"打扰一下，最近的地铁站在哪里？",scene:"问路"},
-    {en:"Could you recommend a good local restaurant?",zh:"你能推荐一家好的当地餐厅吗？",scene:"餐饮"},
-    {en:"I'd like to check in. I have a reservation under the name Li.",zh:"我想办理入住。我用Li的名字预订了。",scene:"酒店"},
-    {en:"How much does this cost? Can I pay by credit card?",zh:"这个多少钱？可以用信用卡支付吗？",scene:"购物"},
-    {en:"What time does the museum open and close?",zh:"博物馆几点开门几点关门？",scene:"观光"},
-    {en:"I'd like to book a taxi to the airport, please.",zh:"我想预订一辆去机场的出租车。",scene:"交通"},
-    {en:"Could I have the menu, please? I'm ready to order.",zh:"请给我菜单好吗？我准备好点餐了。",scene:"餐饮"},
-    {en:"Is there a pharmacy nearby? I need some medicine.",zh:"附近有药店吗？我需要一些药。",scene:"紧急"},
-    {en:"Can you take a photo of us, please?",zh:"能帮我们拍张照吗？",scene:"社交"},
-    {en:"How long does the train ride take to Kyoto?",zh:"坐火车去京都需要多长时间？",scene:"交通"},
-    {en:"I think I'm lost. Can you show me on the map?",zh:"我想我迷路了。能在地图上指给我看吗？",scene:"问路"},
-    {en:"Does this train go to the city center?",zh:"这趟火车去市中心吗？",scene:"交通"},
-    {en:"I have a peanut allergy. Does this dish contain nuts?",zh:"我对花生过敏。这道菜含坚果吗？",scene:"餐饮"},
-    {en:"What's the weather forecast for tomorrow?",zh:"明天的天气预报是什么？",scene:"日常"},
-    {en:"I'd like to buy a one-way ticket to Osaka, please.",zh:"我想买一张去大阪的单程票。",scene:"交通"},
-    {en:"Could you call an ambulance? It's an emergency.",zh:"能叫救护车吗？这是紧急情况。",scene:"紧急"},
-    {en:"The view from here is absolutely breathtaking!",zh:"从这里看到的景色简直太美了！",scene:"观光"},
-    {en:"I'd like to rent a car for three days. What do I need?",zh:"我想租一辆车用三天。需要什么？",scene:"交通"},
-    {en:"Is breakfast included in the room rate?",zh:"房费含早餐吗？",scene:"酒店"},
-    {en:"Can I get a refund for this? It doesn't work properly.",zh:"这个可以退款吗？它不能正常使用。",scene:"购物"},
-    {en:"What time is checkout at this hotel?",zh:"这家酒店几点退房？",scene:"酒店"},
-    {en:"I'm looking for a souvenir shop. Any suggestions?",zh:"我在找纪念品店。有什么建议吗？",scene:"购物"},
-    {en:"Could you speak a little slower, please?",zh:"能说慢一点吗？",scene:"沟通"},
-    {en:"How do I get to the beach from here?",zh:"从这里怎么去海滩？",scene:"问路"},
-    {en:"This is delicious! What's in it?",zh:"太好吃了！里面有什么？",scene:"餐饮"},
-    {en:"I lost my passport. Where is the nearest embassy?",zh:"我丢了护照。最近的大使馆在哪里？",scene:"紧急"},
-    {en:"Can I have a window seat, please?",zh:"我可以要一个靠窗的座位吗？",scene:"机场"},
-    {en:"Is there free Wi-Fi at this hotel?",zh:"这家酒店有免费Wi-Fi吗？",scene:"酒店"},
-    {en:"What's your most popular dish?",zh:"你们最受欢迎的菜是什么？",scene:"餐饮"},
-    {en:"How much is the entrance fee for the temple?",zh:"寺庙的门票多少钱？",scene:"观光"}
-  ],
-  data:null,
-  wordIdx:0,
-  todayWords:[],
-  article:null,
-  showAns:false,
-  sentenceIdx:0,
-  todaySentences:[],
-  recorder:null,
-  recChunks:[],
-  isRecording:false,
-  recognition:null,
-  init(){
-    EnglishModule.data=DB.get('wb_english',{version:2,currentDay:1,streak:0,lastStudyDate:null,practiced:{}});
-    EnglishModule.checkNewDay();
-    EnglishModule.save();
-  },
-  save(){DB.set('wb_english',EnglishModule.data);},
-  checkNewDay(){
-    const today=Utils.todayStr();
-    // 初始化今日口语句子（每天5句，按天轮换）
-    const sStart=((EnglishModule.data.currentDay-1)*5)%EnglishModule.SPEAK_SENTENCES.length;
-    EnglishModule.todaySentences=[];
-    for(let i=0;i<5;i++){
-      EnglishModule.todaySentences.push(EnglishModule.SPEAK_SENTENCES[(sStart+i)%EnglishModule.SPEAK_SENTENCES.length]);
-    }
-    EnglishModule.sentenceIdx=0;
-    if(!EnglishModule.data.practiced)EnglishModule.data.practiced={};
-    if(!EnglishModule.data.practiced[today])EnglishModule.data.practiced[today]={};
-  },
-  generateArticle(){
-    const tpl=EnglishModule.TEMPLATES[Math.floor(Math.random()*EnglishModule.TEMPLATES.length)];
-    const selected=Utils.shuffle([...EnglishModule.todayWords]).slice(0,tpl.slots);
-    let content=tpl.template;
-    selected.forEach((w,i)=>{content=content.replace(`{${i}}`,`<span style="color:var(--primary);font-weight:600">_____</span>`);});
-    EnglishModule.article={title:tpl.title,content,answers:selected};
-    EnglishModule.showAns=false;
-  },
-  render(){
-    const today=Utils.todayStr();
-    EnglishModule.updateStreak();
-    // 口语练习进度
-    const practiced=EnglishModule.data.practiced&&EnglishModule.data.practiced[today]||{};
-    const practicedCount=Object.keys(EnglishModule.data.practiced&&EnglishModule.data.practiced[today]||{}).length;
-    const totalSentences=EnglishModule.todaySentences.length||5;
-    document.getElementById('eng-stats').textContent=`Day ${EnglishModule.data.currentDay}`;
-    document.getElementById('eng-streak').textContent=EnglishModule.data.streak;
-    document.getElementById('eng-practiced').textContent=Object.keys(EnglishModule.data.practiced||{}).length;
-    document.getElementById('eng-progress-text').textContent=`${practicedCount}/${totalSentences}`;
-    document.getElementById('eng-progress-bar').style.width=(practicedCount/totalSentences*100)+'%';
-    // 口语区域
-    EnglishModule.renderSpeakArea();
-    // 练习记录
-    EnglishModule.renderPracticeLog();
-    // API Key 设置区状态
-    EnglishModule.refreshApiKeyUI();
-  },
-  renderPracticeLog(){
-    const today=Utils.todayStr();
-    const log=EnglishModule.data.practiced&&EnglishModule.data.practiced[today]||{};
-    const el=document.getElementById('eng-practice-log');
-    const entries=Object.entries(log);
-    if(entries.length===0){el.innerHTML='<div class="empty"><span class="empty-emoji">🎤</span>今天还没练习，开始跟读吧！</div>';return;}
-    el.innerHTML=entries.map(([idx,r])=>{
-      const s=EnglishModule.todaySentences[parseInt(idx)];
-      const simColor=r.similarity>=0.7?'var(--success)':r.similarity>=0.4?'var(--warning)':'var(--danger)';
-      return`<div class="list-item"><div class="li-main"><div class="li-title">📍 ${s?s.scene:''} — ${s?s.en.slice(0,30)+'...':''}</div><div class="li-sub">匹配度 <b style="color:${simColor}">${Math.round(r.similarity*100)}%</b> · 单词命中 <b>${r.wordMatch}%</b></div></div><div class="li-right"><span class="badge ${r.similarity>=0.7?'badge-success':r.similarity>=0.4?'badge-warning':'badge-danger'}">${Math.round(r.similarity*100)}%</span></div></div>`;
-    }).join('');
-  },
-  async fetchDef(w){
-    if(w.meaning)return; // 已有内置释义
-    try{
-      const res=await Utils.safeFetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(w.word)}`);
-      const data=await res.json();
-      const e=data[0];
-      const def=e.meanings&&e.meanings[0]&&e.meanings[0].definitions[0];
-      if(def){
-        w.meaning=`${e.meanings[0].partOfSpeech}. ${def.definition}`;
-        if(def.example)w.example=def.example;
-        EnglishModule.render();
-      }
-    }catch(e){/* 静默失败，用内置 */}
-  },
-  renderSpeakArea(){
-    const s=EnglishModule.todaySentences[EnglishModule.sentenceIdx];
-    if(!s)return;
-    document.getElementById('eng-sentence-index').textContent=`${EnglishModule.sentenceIdx+1}/${EnglishModule.todaySentences.length}`;
-    const canRecog=EnglishModule.canRecognize();
-    const tip=canRecog
-      ?`<div style="font-size:12px;color:var(--text-2);margin-bottom:8px">🎬 场景：${s.scene} — 朗读句子后录音跟读，系统自动评分（${EnglishModule.getProviderLabel()}）</div>`
-      :`<div style="font-size:12px;color:var(--text-2);margin-bottom:8px">🎬 场景：${s.scene} — 未配置语音识别，可录音后回放对比。请在下方"语音识别设置"中填入 API Key 启用评分</div>`;
-    document.getElementById('eng-speak-area').innerHTML=tip;
-    document.getElementById('eng-sentence-card').innerHTML=
-      `<div style="font-size:16px;font-weight:700;color:var(--primary-dark);margin-bottom:8px;line-height:1.5">${s.en}</div>
-       <div style="font-size:13px;color:var(--text-2);line-height:1.5">${s.zh}</div>
-       <div style="margin-top:8px"><span class="tag">📍 ${s.scene}</span></div>`;
-  },
-  prevSentence(){if(EnglishModule.sentenceIdx>0){EnglishModule.sentenceIdx--;EnglishModule.renderSpeakArea();document.getElementById('eng-record-play').style.display='none';}},
-  nextSentence(){if(EnglishModule.sentenceIdx<EnglishModule.todaySentences.length-1){EnglishModule.sentenceIdx++;EnglishModule.renderSpeakArea();document.getElementById('eng-record-play').style.display='none';}},
-  prev(){/* kept for compatibility */},
-  next(){/* kept for compatibility */},
-  speakSentence(){
-    const s=EnglishModule.todaySentences[EnglishModule.sentenceIdx];
-    if(!s)return;
-    if(!('speechSynthesis'in window)){Utils.showToast('浏览器不支持语音');return;}
-    window.speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(s.en);
-    u.lang='en-US';u.rate=0.85;
-    const vs=window.speechSynthesis.getVoices();
-    const ev=vs.find(v=>v.lang.startsWith('en'));
-    if(ev)u.voice=ev;
-    window.speechSynthesis.speak(u);
-  },
-  toggleRecord(){
-    if(EnglishModule.isRecording){EnglishModule.stopRecord();}
-    else{EnglishModule.startRecord();}
-  },
-  async startRecord(){
-    try{
-      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-      // 兼容 Safari：优先使用 audio/mp4，回退 webm
-      let mime='audio/webm';
-      if(!MediaRecorder.isTypeSupported(mime)){
-        for(const m of['audio/mp4','audio/mpeg','audio/ogg','audio/aac']){
-          if(MediaRecorder.isTypeSupported(m)){mime=m;break;}
-        }
-      }
-      EnglishModule.recorder=new MediaRecorder(stream);
-      EnglishModule.recMime=mime;
-      EnglishModule.recChunks=[];
-      EnglishModule.recorder.ondataavailable=e=>{if(e.data.size>0)EnglishModule.recChunks.push(e.data);};
-      EnglishModule.recorder.onstop=()=>{
-        const blob=new Blob(EnglishModule.recChunks,{type:EnglishModule.recMime});
-        EnglishModule.lastBlob=blob;
-        const url=URL.createObjectURL(blob);
-        document.getElementById('eng-audio').src=url;
-        document.getElementById('eng-record-play').style.display='block';
-        EnglishModule.tryRecognize();
-      };
-      EnglishModule.recorder.start();
-      EnglishModule.isRecording=true;
-      document.getElementById('eng-record-btn').textContent='⏹ 停止录音';
-      document.getElementById('eng-record-btn').classList.remove('btn-outline');
-      document.getElementById('eng-record-btn').classList.add('btn-danger');
-      // 浏览器内置语音识别（仅 Chrome）——Whisper 模式不启动
-      if(!EnglishModule.shouldUseWhisper()){
-        const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-        if(SR){
-          EnglishModule.recognition=new SR();
-          EnglishModule.recognition.lang='en-US';EnglishModule.recognition.interimResults=false;EnglishModule.recognition.maxAlternatives=1;
-          EnglishModule.recognition.onresult=e=>{
-            const result=e.results[0][0].transcript.trim().toLowerCase();
-            EnglishModule.scoreResult(result);
-          };
-          EnglishModule.recognition.onerror=()=>{document.getElementById('eng-recog-result').innerHTML='<div style="color:var(--text-2)">浏览器语音识别出错，可尝试在"语音识别设置"中启用 Whisper API</div>';};
-          try{EnglishModule.recognition.start();}catch(e){}
-        }
-      }
-    }catch(e){Utils.showToast('无法访问麦克风，请检查权限');}
-  },
-  stopRecord(){
-    if(EnglishModule.recorder&&EnglishModule.recorder.state==='recording')EnglishModule.recorder.stop();
-    if(EnglishModule.recorder&&EnglishModule.recorder.stream)EnglishModule.recorder.stream.getTracks().forEach(t=>t.stop());
-    if(EnglishModule.recognition){try{EnglishModule.recognition.stop();}catch(e){}}
-    EnglishModule.isRecording=false;
-    document.getElementById('eng-record-btn').textContent='🎤 录音跟读';
-    document.getElementById('eng-record-btn').classList.remove('btn-danger');
-    document.getElementById('eng-record-btn').classList.add('btn-outline');
-  },
-  // 评分核心：对比识别结果与目标句，保存并渲染
-  scoreResult(result){
-    result=(result||'').trim().toLowerCase();
-    const target=EnglishModule.todaySentences[EnglishModule.sentenceIdx].en.toLowerCase();
-    const sim=Utils.similarity(result,target);
-    const words=result.split(/\s+/).filter(w=>w.length>0);
-    const targetWords=target.split(/\s+/).filter(w=>w.length>0);
-    const wordMatch=Math.round(words.filter(w=>targetWords.includes(w)).length/Math.max(targetWords.length,1)*100);
-    const today=Utils.todayStr();
-    if(!EnglishModule.data.practiced[today])EnglishModule.data.practiced[today]={};
-    EnglishModule.data.practiced[today][EnglishModule.sentenceIdx]={similarity:sim,wordMatch:wordMatch,result:result,at:new Date().toISOString()};
-    EnglishModule.save();
-    document.getElementById('eng-recog-result').innerHTML=
-      `<div style="padding:12px;background:linear-gradient(135deg,#f6ffed,#e8f5e0);border-radius:12px;border:1px solid rgba(126,200,80,.2)">
-        <div style="margin-bottom:6px">🗣️ 你说了: <b>${result}</b></div>
-        <div style="margin-bottom:6px">📖 原句: <b>${EnglishModule.todaySentences[EnglishModule.sentenceIdx].en}</b></div>
-        <div style="font-size:15px;margin-top:8px">整体匹配度: <b style="font-size:20px;color:${sim>=0.7?'var(--success)':sim>=0.4?'var(--warning)':'var(--danger)'}">${Math.round(sim*100)}%</b>
-        <span style="margin-left:16px">单词命中: <b style="font-size:18px;color:${wordMatch>=70?'var(--success)':wordMatch>=40?'var(--warning)':'var(--danger)'}">${wordMatch}%</b></span></div>
-        <div style="margin-top:6px;font-size:12px;color:var(--text-2)">${sim>=0.7?'🌟 太棒了！':sim>=0.4?'👍 还不错，继续加油！':'💪 多练几遍会更好的！'}</div>
-      </div>`;
-    EnglishModule.render();
-  },
-  // 录音结束后的识别调度：优先 Whisper，回退内置 SR
-  async tryRecognize(){
-    if(EnglishModule.shouldUseWhisper()){
-      if(!EnglishModule.getApiKey()){
-        document.getElementById('eng-recog-result').innerHTML='<div style="color:var(--warning)">已启用 Whisper，但未填写 API Key，请在上方"语音识别设置"中填入</div>';
-        return;
-      }
-      if(!EnglishModule.lastBlob){
-        document.getElementById('eng-recog-result').innerHTML='<div style="color:var(--text-2)">录音为空，请重试</div>';
-        return;
-      }
-      document.getElementById('eng-recog-result').innerHTML='<div style="color:var(--primary)">🔄 正在调用 Whisper API 识别中…</div>';
-      try{
-        const transcript=await EnglishModule.callWhisper(EnglishModule.lastBlob);
-        EnglishModule.scoreResult(transcript);
-      }catch(err){
-        document.getElementById('eng-recog-result').innerHTML=`<div style="color:var(--danger)">Whisper 识别失败：${err.message||err}（请检查 API Key 和网络）</div>`;
-      }
-    }else{
-      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-      if(!SR){
-        document.getElementById('eng-recog-result').innerHTML='<div style="color:var(--text-2)">当前浏览器不支持内置语音识别。建议在"语音识别设置"中填入 API Key 并勾选"优先使用 Whisper API"</div>';
-      }
-      // 内置 SR 已在 startRecord 中处理 onresult，这里无需重复
-    }
-  },
-  // ===== Whisper API 相关 =====
-  getApiKey(){return(localStorage.getItem('wb_openai_key')||'').trim();},
-  getApiBase(){return(localStorage.getItem('wb_openai_base')||'https://api.openai.com').trim().replace(/\/+$/,'');},
-  shouldUseWhisper(){
-    // 勾选了 Whisper，或者浏览器不支持内置 SR 且有 key
-    if(localStorage.getItem('wb_use_whisper')==='1')return true;
-    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    return !SR && !!EnglishModule.getApiKey();
-  },
-  canRecognize(){
-    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    return !!(SR||EnglishModule.getApiKey());
-  },
-  getProviderLabel(){
-    if(EnglishModule.shouldUseWhisper())return'Whisper API';
-    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    return SR?'浏览器内置':'未启用';
-  },
-  async callWhisper(blob){
-    const key=EnglishModule.getApiKey();
-    const base=EnglishModule.getApiBase();
-    if(!key)throw new Error('未设置 API Key');
-    const fd=new FormData();
-    fd.append('file',blob,'recording.'+(EnglishModule.recMime||'webm').split('/')[1]);
-    fd.append('model','whisper-1');
-    fd.append('language','en');
-    fd.append('response_format','json');
-    const resp=await fetch(base+'/v1/audio/transcriptions',{
-      method:'POST',
-      headers:{'Authorization':'Bearer '+key},
-      body:fd
-    });
-    if(!resp.ok){
-      let msg='HTTP '+resp.status;
-      try{const j=await resp.json();if(j.error&&j.error.message)msg=j.error.message;}catch(e){}
-      throw new Error(msg);
-    }
-    const data=await resp.json();
-    return data.text||'';
-  },
-  saveApiKey(){
-    const v=document.getElementById('eng-apikey-input').value.trim();
-    if(!v){Utils.showToast('请输入 API Key');return;}
-    localStorage.setItem('wb_openai_key',v);
-    EnglishModule.refreshApiKeyUI();
-    EnglishModule.renderSpeakArea();
-    Utils.showToast('API Key 已保存');
-  },
-  clearApiKey(){
-    if(!confirm('确定清除已保存的 API Key 吗？'))return;
-    localStorage.removeItem('wb_openai_key');
-    localStorage.removeItem('wb_use_whisper');
-    document.getElementById('eng-apikey-input').value='';
-    document.getElementById('eng-use-whisper').checked=false;
-    EnglishModule.refreshApiKeyUI();
-    EnglishModule.renderSpeakArea();
-    Utils.showToast('已清除 API Key');
-  },
-  onProviderChange(){
-    const checked=document.getElementById('eng-use-whisper').checked;
-    localStorage.setItem('wb_use_whisper',checked?'1':'0');
-    EnglishModule.renderSpeakArea();
-  },
-  refreshApiKeyUI(){
-    const key=EnglishModule.getApiKey();
-    const status=document.getElementById('eng-apikey-status');
-    const toggle=document.getElementById('eng-apikey-toggle');
-    const cb=document.getElementById('eng-use-whisper');
-    if(key){
-      status.innerHTML='<span style="color:var(--success)">✓ 已保存 API Key（'+key.slice(0,7)+'...'+key.slice(-3)+'）</span>';
-      toggle.style.display='block';
-      if(cb)cb.checked=localStorage.getItem('wb_use_whisper')==='1'||!(window.SpeechRecognition||window.webkitSpeechRecognition);
-      document.getElementById('eng-apikey-input').value='';
-      document.getElementById('eng-apikey-input').placeholder='已保存，如需更换请重新粘贴';
-    }else{
-      status.innerHTML='<span style="color:var(--text-2)">未配置 API Key</span>';
-      toggle.style.display='none';
-      if(cb)cb.checked=false;
-    }
-  },
-  updateStreak(){
-    const today=Utils.todayStr();
-    const yest=new Date();yest.setDate(yest.getDate()-1);
-    const yStr=Utils.dateStr(yest);
-    if(EnglishModule.data.lastStudyDate===today)return;
-    if(EnglishModule.data.lastStudyDate===yStr)EnglishModule.data.streak++;
-    else if(EnglishModule.data.lastStudyDate!==today)EnglishModule.data.streak=1;
-    EnglishModule.data.lastStudyDate=today;
-    // currentDay 按已练习天数推进
-    const practicedDays=Object.keys(EnglishModule.data.practiced||{}).filter(d=>Object.keys(EnglishModule.data.practiced[d]).length>0).length;
-    EnglishModule.data.currentDay=Math.max(1,practicedDays+1);
-    EnglishModule.save();
+  refresh(){
+    NewsModule.cache={version:2,news:null,summary:null,tip:null,fetchedAt:null,date:null};
+    DB.set('wb_news_cache',NewsModule.cache);
+    NewsModule.load();
   }
 };
 
@@ -1768,7 +1102,6 @@ function init(){
   document.getElementById('header-date').textContent=Utils.formatDateCN(Utils.todayStr());
   SleepModule.init();
   NewsModule.init();
-  EnglishModule.init();
   DrinkModule.init();
   FeelModule.init();
   // 预加载语音（Chrome需要等voices加载完成）
