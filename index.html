@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#4A90D9">
+<title>工作台</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" onerror="window.__chartFailed=true"></script>
+<script>if(window.__chartFailed){document.write('<script src="https://cdn.bootcdn.net/ajax/libs/Chart.js/4.4.7/chart.umd.min.js"><\/script>');}</script>
+<style>
+:root{
+  --primary:#FF7BA9;--primary-dark:#E91E63;--primary-light:#FFE0EC;
+  --bg:#FFF8F2;--card-bg:#fff;--text:#4A3B3B;--text-2:#9B8585;--text-3:#D4C5C5;
+  --border:#F0E0E0;--success:#7EC850;--warning:#FFB74D;--danger:#FF6B6B;--info:#5CC8FF;
+  --accent:#FFB088;--purple:#B39DDB;--teal:#80CBC4;
+  --nav-w:80px;--header-h:52px;
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);--safe-l:env(safe-area-inset-left,0px);
+  --r:16px;--r-sm:10px;
+  --shadow:0 2px 8px rgba(255,123,169,.08);
+  --shadow-hover:0 4px 16px rgba(255,123,169,.15);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;font-size:14px;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+#app{display:flex;flex-direction:row;height:100vh;height:100dvh}
+
+/* 左侧导航 */
+nav#side-nav{
+  width:calc(var(--nav-w) + var(--safe-l));padding-left:var(--safe-l);
+  background:linear-gradient(180deg,#FFF0F5,#FFE4EC);
+  display:flex;flex-direction:column;align-items:center;
+  padding-top:calc(20px + var(--safe-t));gap:6px;flex-shrink:0;
+  border-right:1px solid var(--border);z-index:10;
+}
+.nav-item{
+  width:64px;height:64px;border-radius:20px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:10px;color:var(--text-2);cursor:pointer;transition:all .25s;gap:3px;
+  position:relative;
+}
+.nav-item svg{width:24px;height:24px;transition:transform .25s}
+.nav-item.active{background:#fff;color:var(--primary);box-shadow:var(--shadow)}
+.nav-item.active svg{transform:scale(1.1)}
+.nav-item:active{transform:scale(.92)}
+.nav-item.active::before{content:'';position:absolute;left:-4px;top:50%;transform:translateY(-50%);width:4px;height:24px;background:var(--primary);border-radius:0 4px 4px 0}
+.nav-spacer{flex:1}
+.nav-settings{margin-bottom:calc(12px + var(--safe-b));opacity:.7}
+.nav-settings:active{opacity:1}
+
+/* 主区域 */
+#main-area{flex:1;display:flex;flex-direction:column;overflow:hidden}
+header{
+  height:calc(var(--header-h) + var(--safe-t));padding-top:var(--safe-t);
+  display:flex;align-items:center;justify-content:center;
+  background:var(--card-bg);border-bottom:1px solid var(--border);
+  font-size:17px;font-weight:700;flex-shrink:0;position:relative;z-index:5;color:var(--primary-dark);
+}
+header .h-date{position:absolute;right:16px;font-size:12px;color:var(--text-2);font-weight:400}
+header .h-emoji{position:absolute;left:16px;font-size:22px}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.tab-section{display:none;padding:12px 12px 24px}
+.tab-section.active{display:block;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.card{
+  background:var(--card-bg);border-radius:var(--r);margin:0 0 12px;padding:16px;
+  box-shadow:var(--shadow);transition:box-shadow .2s;border:1px solid rgba(255,123,169,.06);
+}
+.card-title{font-size:15px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;color:var(--primary-dark)}
+.card-title .sub{font-size:12px;color:var(--text-2);font-weight:400}
+.card-title .emoji{margin-right:6px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:10px 18px;border:none;border-radius:24px;
+  font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;
+  min-height:44px;line-height:1;
+}
+.btn:active{transform:scale(.95);opacity:.85}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;box-shadow:0 2px 8px rgba(255,123,169,.3)}
+.btn-outline{background:#fff;border:2px solid var(--primary);color:var(--primary)}
+.btn-danger{background:linear-gradient(135deg,#FF6B6B,#EE5A5A);color:#fff}
+.btn-sm{padding:6px 14px;min-height:34px;font-size:13px;border-radius:18px}
+.btn-block{display:flex;width:100%}
+input,textarea,select{
+  width:100%;padding:10px 14px;border:2px solid var(--border);border-radius:var(--r-sm);
+  font-size:16px;background:#FFFBF7;color:var(--text);font-family:inherit;transition:border-color .2s;
+}
+textarea{resize:vertical;min-height:80px;line-height:1.5}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--primary)}
+label{display:block;font-size:13px;color:var(--text-2);margin-bottom:6px;font-weight:500}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.empty{text-align:center;color:var(--text-3);padding:32px 0;font-size:13px}
+.empty .empty-emoji{font-size:40px;display:block;margin-bottom:8px;opacity:.5}
+.tag{display:inline-block;padding:3px 12px;border-radius:12px;font-size:11px;background:var(--primary-light);color:var(--primary-dark);margin:2px;font-weight:500}
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(74,59,59,.85);color:#fff;padding:12px 24px;border-radius:24px;font-size:13px;z-index:9999;pointer-events:none;opacity:0;transition:opacity .3s;max-width:80%;text-align:center}
+.toast.show{opacity:1}
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 0;color:var(--text-2)}
+.loading .spinner{width:28px;height:28px;border:3px solid var(--primary-light);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.list-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px dashed var(--border)}
+.list-item:last-child{border-bottom:none}
+.list-item .li-main{flex:1;min-width:0}
+.list-item .li-title{font-size:14px;font-weight:600;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list-item .li-sub{font-size:12px;color:var(--text-2)}
+.list-item .li-right{text-align:right;flex-shrink:0;margin-left:8px}
+.badge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600}
+.badge-success{background:#F0FAE6;color:var(--success)}
+.badge-warning{background:#FFF8E6;color:var(--warning)}
+.badge-danger{background:#FFF0F0;color:var(--danger)}
+.badge-info{background:#E6F7FF;color:var(--info)}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.stat-box{background:linear-gradient(135deg,var(--primary-light),#FFF5F8);border-radius:var(--r-sm);padding:14px;text-align:center;border:1px solid rgba(255,123,169,.08)}
+.stat-box .s-val{font-size:22px;font-weight:700;color:var(--primary-dark)}
+.stat-box .s-label{font-size:11px;color:var(--text-2);margin-top:2px}
+.stat-box.green{background:linear-gradient(135deg,#F0FAE6,#E8F5E0)}
+.stat-box.green .s-val{color:var(--success)}
+.stat-box.orange{background:linear-gradient(135deg,#FFF3E0,#FFE8D6)}
+.stat-box.orange .s-val{color:var(--warning)}
+.stat-box.purple{background:linear-gradient(135deg,#F3E5F5,#EDE0F5)}
+.stat-box.purple .s-val{color:var(--purple)}
+.chart-wrap{position:relative;height:200px;margin:8px 0}
+.date-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.date-nav .d-arrow{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--primary-light);cursor:pointer;font-size:18px;color:var(--primary-dark)}
+.date-nav .d-arrow:active{background:var(--primary)}
+.date-nav .d-current{font-size:15px;font-weight:700;color:var(--primary-dark)}
+.progress-bar{height:8px;background:var(--primary-light);border-radius:4px;overflow:hidden;margin:8px 0}
+.progress-bar .pb-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:4px;transition:width .3s}
+.news-item{padding:12px 0;border-bottom:1px dashed var(--border)}
+.news-item:last-child{border-bottom:none}
+.news-item .n-title{font-size:14px;font-weight:600;line-height:1.4;margin-bottom:4px}
+.news-item .n-summary{font-size:12px;color:var(--text-2);line-height:1.5;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.news-item .n-meta{font-size:11px;color:var(--text-3);display:flex;gap:8px;align-items:center}
+.news-item .n-source{background:var(--primary-light);padding:2px 8px;border-radius:8px;color:var(--primary-dark)}
+.summary-box{background:linear-gradient(135deg,#FFF8E6,#FFF3D6);border-radius:var(--r-sm);padding:12px;margin-bottom:12px;border:1px solid rgba(255,183,77,.15)}
+.summary-box .s-title{font-size:13px;font-weight:700;color:var(--warning);margin-bottom:6px}
+.summary-box .s-item{font-size:13px;line-height:1.6;padding:2px 0}
+.word-card{background:linear-gradient(135deg,var(--primary-light),#FFF5F8);border-radius:var(--r);padding:20px;text-align:center;margin-bottom:12px;border:2px solid rgba(255,123,169,.1);position:relative;overflow:hidden}
+.word-card::before{content:'✈️';position:absolute;top:8px;right:12px;font-size:28px;opacity:.2}
+.word-card .w-word{font-size:24px;font-weight:700;color:var(--primary-dark);margin-bottom:4px}
+.word-card .w-phonetic{font-size:14px;color:var(--text-2);margin-bottom:8px}
+.word-card .w-meaning{font-size:14px;line-height:1.5;font-weight:500}
+.word-card .w-example{font-size:12px;color:var(--text-2);margin-top:8px;font-style:italic;line-height:1.5;background:rgba(255,255,255,.5);padding:8px;border-radius:8px}
+.drink-btn{padding:8px 14px;border-radius:20px;border:2px solid var(--border);background:var(--card-bg);font-size:13px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:4px;font-weight:500}
+.drink-btn.active{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;border-color:var(--primary-dark);box-shadow:0 2px 6px rgba(255,123,169,.3)}
+.drink-btn:active{transform:scale(.92)}
+.modal-mask{position:fixed;inset:0;background:rgba(74,59,59,.4);z-index:100;display:none;align-items:flex-end;justify-content:center}
+.modal-mask.show{display:flex}
+.modal{background:var(--card-bg);width:100%;max-width:500px;border-radius:24px 24px 0 0;padding:20px;padding-bottom:calc(20px + var(--safe-b));max-height:80vh;overflow-y:auto;animation:slideUp .3s}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal .m-title{font-size:17px;font-weight:700;margin-bottom:16px;text-align:center;color:var(--primary-dark)}
+.modal .m-close{float:right;font-size:20px;color:var(--text-2);cursor:pointer;line-height:1}
+.form-group{margin-bottom:14px}
+.chip{display:inline-block;padding:5px 14px;border-radius:18px;font-size:12px;margin:3px;cursor:pointer;border:2px solid var(--border);background:var(--card-bg);font-weight:500;transition:all .2s}
+.chip.active{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;border-color:var(--primary-dark)}
+.chip:active{transform:scale(.92)}
+.section-actions{display:flex;gap:8px;margin:12px 0}
+/* 月度总览日历 */
+.month-calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.month-calendar .mc-header{text-align:center;font-size:10px;color:var(--text-2);font-weight:600;padding:4px 0}
+.month-calendar .mc-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:11px;background:#FAFAFA;color:var(--text-2);position:relative}
+.month-calendar .mc-day.has-drink{background:var(--primary-light);color:var(--primary-dark);font-weight:600}
+.month-calendar .mc-day.has-drink::after{content:'';position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--primary)}
+.month-calendar .mc-day.today{border:2px solid var(--primary)}
+.month-calendar .mc-day.empty{background:transparent}
+.drink-type-breakdown{margin-top:12px}
+.drink-type-breakdown .dtb-item{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--border)}
+.drink-type-breakdown .dtb-item:last-child{border-bottom:none}
+.drink-type-breakdown .dtb-bar{height:6px;border-radius:3px;margin-top:4px;background:var(--border);overflow:hidden}
+.drink-type-breakdown .dtb-bar-fill{height:100%;border-radius:3px}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="side-nav">
+    <div class="nav-item active" data-tab="sleep" onclick="Router.switch('sleep')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>睡眠
+    </div>
+    <div class="nav-item" data-tab="news" onclick="Router.switch('news')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H4V5h16v14zM6 7h8v2H6V7zm0 4h8v2H6v-2zm0 4h5v2H6v-2zm9-3h4v6h-4v-6z"/></svg>新闻
+    </div>
+    <div class="nav-item" data-tab="english" onclick="Router.switch('english')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93C7.05 19.44 4 16.08 4 12c0-.61.08-1.21.21-1.78L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41C17.93 5.78 20 8.65 20 12c0 2.08-.81 3.98-2.1 5.39z"/></svg>旅行英语
+    </div>
+    <div class="nav-item" data-tab="drink" onclick="Router.switch('drink')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 2v6c0 3.5 2.5 6.4 6 6.9V20H6v2h12v-2h-3v-5.1c3.5-.5 6-3.4 6-6.9V2H3zm16 6c0 2.8-2.2 5-5 5s-5-2.2-5-5V4h10v4z"/></svg>饮料
+    </div>
+    <div class="nav-item" data-tab="feel" onclick="Router.switch('feel')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>感受
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-item nav-settings" onclick="SettingsModule.open()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>设置
+    </div>
+  </nav>
+
+  <div id="main-area">
+  <header>
+    <span class="h-emoji" id="header-emoji">🌙</span>
+    <span id="header-title">每日睡眠</span>
+    <span class="h-date" id="header-date"></span>
+  </header>
+  <main>
+    <!-- 1. 每日睡眠 -->
+    <section class="tab-section active" id="tab-sleep">
+      <div class="card">
+        <div class="card-title">今日睡眠 <span class="sub" id="sleep-today-date"></span></div>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="s-val" id="sleep-wake-val">--:--</div>
+            <div class="s-label">起床时间</div>
+          </div>
+          <div class="stat-box">
+            <div class="s-val" id="sleep-bed-val">--:--</div>
+            <div class="s-label">入睡时间</div>
+          </div>
+        </div>
+        <div style="text-align:center;margin:12px 0">
+          <div style="font-size:13px;color:var(--text-2)">睡眠时长</div>
+          <div style="font-size:28px;font-weight:700;color:var(--primary)" id="sleep-duration">--</div>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary" onclick="SleepModule.recordTime('wake')">记录起床</button>
+          <button class="btn btn-outline" onclick="SleepModule.recordTime('bed')">记录入睡</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">近7天睡眠趋势</div>
+        <div class="chart-wrap"><canvas id="sleep-chart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">历史记录</div>
+        <div id="sleep-history"></div>
+      </div>
+    </section>
+
+    <!-- 2. 每日新闻 -->
+    <section class="tab-section" id="tab-news">
+      <div class="card">
+        <div class="card-title">今日要点 <span class="sub" id="news-update-time"></span></div>
+        <div id="news-summary" class="summary-box" style="display:none"></div>
+        <button class="btn btn-outline btn-sm" onclick="NewsModule.refresh()">刷新</button>
+      </div>
+      <div class="card">
+        <div class="card-title">财经要闻</div>
+        <div id="news-list"></div>
+      </div>
+    </section>
+
+    <!-- 3. 旅行英语口语 -->
+    <section class="tab-section" id="tab-english">
+      <div class="card">
+        <div class="card-title">📊 学习进度 <span class="sub" id="eng-stats">Day 1</span></div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="s-val" id="eng-streak">0</div><div class="s-label">连续天数</div></div>
+          <div class="stat-box green"><div class="s-val" id="eng-practiced">0</div><div class="s-label">已练句子</div></div>
+        </div>
+        <div style="font-size:13px;color:var(--text-2);margin-bottom:4px">今日口语练习: <span id="eng-progress-text">0/5</span></div>
+        <div class="progress-bar"><div class="pb-fill" id="eng-progress-bar" style="width:0%"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🗣️ 旅游口语练习 <span class="sub" id="eng-sentence-index">1/5</span></div>
+        <div id="eng-speak-area"></div>
+        <div id="eng-sentence-card" class="word-card" style="text-align:left;margin-bottom:12px"></div>
+        <div style="font-size:12px;color:var(--text-2);margin-bottom:8px">🔊 朗读句子 → 🎤 录音跟读 → 系统自动评分</div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn btn-primary" onclick="EnglishModule.speakSentence()">🔊 朗读句子</button>
+          <button class="btn btn-outline" onclick="EnglishModule.toggleRecord()" id="eng-record-btn">🎤 录音跟读</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn btn-sm btn-outline" onclick="EnglishModule.prevSentence()">‹ 上一句</button>
+          <button class="btn btn-sm btn-outline" onclick="EnglishModule.nextSentence()">下一句 ›</button>
+        </div>
+        <div id="eng-record-play" style="margin-top:12px;display:none">
+          <audio id="eng-audio" controls style="width:100%"></audio>
+          <div id="eng-recog-result" style="margin-top:8px;font-size:13px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔑 语音识别设置</div>
+        <div style="font-size:12px;color:var(--text-2);margin-bottom:8px;line-height:1.5">
+          iOS Safari 不支持浏览器内置语音识别，接入 OpenAI Whisper API 后可在所有浏览器上自动评分。<br>
+          API Key 仅保存在本机浏览器，不会上传。
+        </div>
+        <div class="row" style="align-items:center;gap:8px">
+          <input type="password" id="eng-apikey-input" placeholder="粘贴 OpenAI API Key (sk-...)" style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;background:#fff">
+          <button class="btn btn-sm btn-primary" onclick="EnglishModule.saveApiKey()">保存</button>
+        </div>
+        <div id="eng-apikey-status" style="font-size:12px;margin-top:6px;color:var(--text-2)"></div>
+        <div style="margin-top:6px">
+          <label style="font-size:12px;color:var(--text-2);display:flex;align-items:center;gap:6px;cursor:pointer">
+            <input type="checkbox" id="eng-use-whisper" onchange="EnglishModule.onProviderChange()" style="cursor:pointer">
+            优先使用 Whisper API（不勾选则使用浏览器内置识别，仅 Chrome 支持）
+          </label>
+        </div>
+        <div id="eng-apikey-toggle" style="margin-top:8px;display:none">
+          <button class="btn btn-sm btn-outline" onclick="EnglishModule.clearApiKey()">🗑️ 清除 API Key</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📝 今日练习记录</div>
+        <div id="eng-practice-log" style="font-size:13px"></div>
+      </div>
+    </section>
+
+    <!-- 4. 饮料记录 -->
+    <section class="tab-section" id="tab-drink">
+      <div class="card">
+        <div class="date-nav">
+          <div class="d-arrow" onclick="DrinkModule.changeDate(-1)">‹</div>
+          <div class="d-current" id="drink-date-label" onclick="DrinkModule.pickDate()">点击选择日期</div>
+          <div class="d-arrow" onclick="DrinkModule.changeDate(1)">›</div>
+        </div>
+        <div id="drink-today-hint" style="font-size:11px;color:var(--primary);text-align:center;margin-bottom:8px;display:none">📌 这是今天</div>
+        <div style="font-size:13px;color:var(--text-2);margin-bottom:8px">这天是否喝了饮料？</div>
+        <div id="drink-options" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"></div>
+        <div id="drink-detail" style="display:none">
+          <div class="form-group">
+            <label>品牌名称</label>
+            <input type="text" id="drink-brand" placeholder="如：星巴克、喜茶、瑞幸..." style="margin-bottom:10px">
+            <label>饮料名称</label>
+            <input type="text" id="drink-name" placeholder="如：生椰拿铁、多肉葡萄..." style="margin-bottom:10px">
+          </div>
+          <div class="form-group">
+            <label>饮用量</label>
+            <select id="drink-amount">
+              <option value="小杯">小杯 (约250ml)</option>
+              <option value="中杯">中杯 (约400ml)</option>
+              <option value="大杯">大杯 (约500ml+)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>备注（可选）</label>
+            <input type="text" id="drink-note" placeholder="如：下午犯困喝的">
+          </div>
+          <button class="btn btn-primary btn-block" onclick="DrinkModule.save()">保存记录</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">近7天饮料统计</div>
+        <div class="chart-wrap"><canvas id="drink-chart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">本月概况 <span class="sub" id="drink-month-label"></span></div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="s-val" id="drink-month-total">0</div><div class="s-label">本月饮用天数</div></div>
+          <div class="stat-box orange"><div class="s-val" id="drink-month-rate">0%</div><div class="s-label">饮用率</div></div>
+          <div class="stat-box green"><div class="s-val" id="drink-month-none">0</div><div class="s-label">未饮用天数</div></div>
+          <div class="stat-box purple"><div class="s-val" id="drink-month-most">-</div><div class="s-label">最常喝</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📅 月度日历总览 <span class="sub" id="drink-cal-label"></span></div>
+        <div class="month-calendar" id="drink-calendar"></div>
+        <div style="margin-top:8px;font-size:11px;color:var(--text-2);display:flex;gap:12px">
+          <span>🟡 = 喝了饮料</span>
+          <span>⚪ = 没喝</span>
+          <span>🔲 = 未记录</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📊 饮料类型分布</div>
+        <div id="drink-type-breakdown" class="drink-type-breakdown"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">历史记录</div>
+        <div id="drink-history"></div>
+      </div>
+    </section>
+
+    <!-- 5. 每日感受 -->
+    <section class="tab-section" id="tab-feel">
+      <div class="card">
+        <div class="date-nav">
+          <div class="d-arrow" onclick="FeelModule.changeDate(-1)">‹</div>
+          <div class="d-current" id="feel-date" onclick="FeelModule.pickDate()" style="cursor:pointer">点击选择日期</div>
+          <div class="d-arrow" onclick="FeelModule.changeDate(1)">›</div>
+        </div>
+        <div id="feel-today-hint" style="font-size:11px;color:var(--primary);text-align:center;margin-bottom:8px;display:none">📌 这是今天</div>
+        <div class="form-group">
+          <label>今日心情</label>
+          <div id="feel-mood-options" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="emoji">😊</span>令我开心的三件小事</div>
+        <div style="font-size:12px;color:var(--text-2);margin-bottom:8px">记录今天让你开心的小事，再小都值得</div>
+        <div class="form-group">
+          <input type="text" id="feel-happy-1" placeholder="1. " style="margin-bottom:8px">
+        </div>
+        <div class="form-group">
+          <input type="text" id="feel-happy-2" placeholder="2. " style="margin-bottom:8px">
+        </div>
+        <div class="form-group">
+          <input type="text" id="feel-happy-3" placeholder="3. " style="margin-bottom:8px">
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="emoji">💭</span>我的感受</div>
+        <textarea id="feel-content" rows="4" placeholder="今天的心情如何？有什么感触？..."></textarea>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="emoji">🌱</span>我的收获</div>
+        <textarea id="feel-harvest" rows="4" placeholder="今天学到了什么？有什么成长？..."></textarea>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label>标签（可选）</label>
+          <div id="feel-tags"></div>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="FeelModule.save()">保存</button>
+      </div>
+      <div class="card">
+        <div class="card-title">历史记录</div>
+        <div id="feel-history"></div>
+      </div>
+    </section>
+  </main>
+  </div><!-- /main-area -->
+</div>
+
+<!-- 通用Modal -->
+<div class="modal-mask" id="modal-mask" onclick="if(event.target===this)UI.closeModal()">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==================== 工具层 ==================== */
+const Utils = {
+  todayStr(){
+    const d=new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  },
+  dateStr(d){
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  },
+  parseDate(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);},
+  formatDateCN(s){const [,m,d]=s.split('-');return `${parseInt(m)}月${parseInt(d)}日`;},
+  weekdayCN(s){return ['日','一','二','三','四','五','六'][Utils.parseDate(s).getDay()];},
+  calcSleepDur(bed,wake){
+    if(!bed||!wake) return null;
+    const [bh,bm]=bed.split(':').map(Number),[wh,wm]=wake.split(':').map(Number);
+    let mins=(wh*60+wm)-(bh*60+bm);
+    if(mins<=0) mins+=24*60;
+    return mins;
+  },
+  durStr(mins){if(mins==null)return'--';const h=Math.floor(mins/60),m=mins%60;return`${h}小时${m}分`;},
+  showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2000);},
+  shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;},
+  levenshtein(s1,s2){
+    const m=[];for(let i=0;i<=s2.length;i++)m[i]=[i];for(let j=0;j<=s1.length;j++)m[0][j]=j;
+    for(let i=1;i<=s2.length;i++)for(let j=1;j<=s1.length;j++)m[i][j]=s2[i-1]===s1[j-1]?m[i-1][j-1]:Math.min(m[i-1][j-1],m[i][j-1],m[i-1][j])+1;
+    return m[s2.length][s1.length];
+  },
+  similarity(s1,s2){const l=s1.length>s2.length?s1:s2,sh=s1.length>s2.length?s2:s1;return(l.length-Utils.levenshtein(l,sh))/Math.max(l.length,1);},
+  async safeFetch(url,opt={},{timeout=10000}={}){
+    const c=new AbortController();const id=setTimeout(()=>c.abort(),timeout);
+    try{const r=await fetch(url,{...opt,signal:c.signal});clearTimeout(id);if(!r.ok)throw new Error('HTTP '+r.status);return r;}
+    catch(e){clearTimeout(id);throw e;}
+  }
+};
+
+/* ==================== 数据层 ==================== */
+const DB = {
+  KEYS:['wb_sleep','wb_news_cache','wb_english','wb_drink','wb_feel'],
+  get(key,def){try{const v=localStorage.getItem(key);return v?JSON.parse(v):def;}catch(e){return def;}},
+  set(key,val){try{localStorage.setItem(key,JSON.stringify(val));}catch(e){Utils.showToast('存储失败：可能空间不足');}},
+  remove(key){localStorage.removeItem(key);},
+  exportAll(){
+    const data={};DB.KEYS.forEach(k=>data[k]=DB.get(k));
+    return data;
+  },
+  importAll(data,mode){
+    if(!data||typeof data!=='object')return false;
+    if(mode==='overwrite'){
+      DB.KEYS.forEach(k=>{if(k in data)DB.set(k,data[k]);});
+    }else{
+      DB.KEYS.forEach(k=>{
+        if(!(k in data))return;
+        const existing=DB.get(k);
+        const incoming=data[k];
+        if(existing&&typeof existing==='object'&&incoming&&typeof incoming==='object'
+           &&existing.records&&incoming.records){
+          existing.records=Object.assign({},existing.records,incoming.records);
+          DB.set(k,existing);
+        }else{
+          DB.set(k,incoming);
+        }
+      });
+    }
+    return true;
+  },
+  clearAll(){DB.KEYS.forEach(k=>DB.remove(k));}
+};
+
+/* ==================== UI层 ==================== */
+const UI = {
+  modal(html){
+    document.getElementById('modal-content').innerHTML=html;
+    document.getElementById('modal-mask').classList.add('show');
+  },
+  closeModal(){document.getElementById('modal-mask').classList.remove('show');},
+  confirm(msg,cb){
+    UI.modal(`<div class="m-title">提示</div><p style="text-align:center;margin-bottom:16px;font-size:14px">${msg}</p><div class="row"><button class="btn btn-outline" onclick="UI.closeModal()">取消</button><button class="btn btn-primary" onclick="UI.closeModal();(${cb})()">确定</button></div>`);
+  }
+};
+
+/* ==================== 路由 ==================== */
+const Router = {
+  titles:{sleep:'每日睡眠',news:'每日新闻',english:'旅行英语',drink:'饮料记录',feel:'每日感受'},
+  emojis:{sleep:'🌙',news:'📰',english:'✈️',drink:'🥤',feel:'💭'},
+  current:'sleep',
+  switch(tab){
+    if(!Router.titles[tab])return;
+    Router.current=tab;
+    document.querySelectorAll('.tab-section').forEach(s=>s.classList.remove('active'));
+    document.getElementById('tab-'+tab).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.tab===tab));
+    document.getElementById('header-title').textContent=Router.titles[tab];
+    document.getElementById('header-emoji').textContent=Router.emojis[tab];
+    if(tab==='sleep')SleepModule.renderChart();
+    if(tab==='news')NewsModule.load();
+    if(tab==='english')EnglishModule.render();
+    if(tab==='drink'){DrinkModule.renderChart();DrinkModule.renderMonthOverview();}
+    if(tab==='feel')FeelModule.render();
+  }
+};
+
+/* ==================== 1. 每日睡眠 ==================== */
+const SleepModule = {
+  data:null,
+  chart:null,
+  init(){
+    SleepModule.data=DB.get('wb_sleep',{version:1,records:{}});
+    SleepModule.render();
+  },
+  save(){DB.set('wb_sleep',SleepModule.data);},
+  recordTime(type){
+    const label=type==='wake'?'起床时间':'入睡时间';
+    const cur=SleepModule.data.records[Utils.todayStr()]||{};
+    UI.modal(`<div class="m-title">记录${label}</div>
+      <div class="form-group"><label>时间</label>
+      <input type="time" id="modal-time-val" value="${cur[type==='wake'?'wakeTime':'bedTime']||''}" style="font-size:18px;text-align:center">
+      </div>
+      <div class="form-group"><label>备注（可选）</label><input type="text" id="modal-time-note" value="${cur.note||''}" placeholder="如：睡得不错"></div>
+      <button class="btn btn-primary btn-block" onclick="SleepModule.saveTime('${type}')">保存</button>`);
+  },
+  saveTime(type){
+    const time=document.getElementById('modal-time-val').value;
+    const note=document.getElementById('modal-time-note').value;
+    if(!time){Utils.showToast('请选择时间');return;}
+    const today=Utils.todayStr();
+    const rec=SleepModule.data.records[today]||{};
+    if(type==='wake')rec.wakeTime=time;else rec.bedTime=time;
+    rec.note=note;rec.updatedAt=new Date().toISOString();
+    rec.duration=Utils.calcSleepDur(rec.bedTime,rec.wakeTime);
+    SleepModule.data.records[today]=rec;
+    SleepModule.save();SleepModule.render();UI.closeModal();
+    Utils.showToast('已保存');
+  },
+  render(){
+    const today=Utils.todayStr();
+    const rec=SleepModule.data.records[today]||{};
+    document.getElementById('sleep-today-date').textContent=Utils.formatDateCN(today)+' 周'+Utils.weekdayCN(today);
+    document.getElementById('sleep-wake-val').textContent=rec.wakeTime||'--:--';
+    document.getElementById('sleep-bed-val').textContent=rec.bedTime||'--:--';
+    document.getElementById('sleep-duration').textContent=Utils.durStr(rec.duration);
+    // 历史
+    const dates=Object.keys(SleepModule.data.records).sort().reverse();
+    const hist=document.getElementById('sleep-history');
+    if(dates.length===0){hist.innerHTML='<div class="empty">暂无记录</div>';return;}
+    hist.innerHTML=dates.slice(0,30).map(d=>{
+      const r=SleepModule.data.records[d];
+      return `<div class="list-item"><div class="li-main"><div class="li-title">${Utils.formatDateCN(d)} 周${Utils.weekdayCN(d)}</div><div class="li-sub">${r.wakeTime||'--'}起床 · ${r.bedTime||'--'}入睡 ${r.note?'· '+r.note:''}</div></div><div class="li-right"><div style="font-size:15px;font-weight:600;color:var(--primary)">${Utils.durStr(r.duration)}</div></div></div>`;
+    }).join('');
+  },
+  renderChart(){
+    const ctx=document.getElementById('sleep-chart');if(!ctx)return;
+    const dates=[];const today=new Date();
+    for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);dates.push(Utils.dateStr(d));}
+    const data=dates.map(d=>{const r=SleepModule.data.records[d];return r?r.duration?r.duration/60:null:null;});
+    const labels=dates.map(d=>Utils.formatDateCN(d));
+    if(SleepModule.chart)SleepModule.chart.destroy();
+    if(typeof Chart==='undefined'){
+      // CSS降级
+      const max=8;const html=data.map((v,i)=>`<div style="display:inline-block;width:12%;text-align:center;vertical-align:bottom;margin:0 1%">
+        <div style="height:${v?Math.max(v/max*100,5):0}%;background:var(--primary);border-radius:4px 4px 0 0;margin-bottom:4px;min-height:${v?10:0}px"></div>
+        <div style="font-size:9px;color:var(--text-2)">${labels[i].slice(0,2)}</div></div>`).join('');
+      ctx.parentNode.innerHTML=`<div style="height:200px;display:flex;align-items:flex-end">${html}</div>`;
+      return;
+    }
+    SleepModule.chart=new Chart(ctx,{
+      type:'line',
+      data:{labels,datasets:[{label:'睡眠时长(小时)',data,borderColor:'#4A90D9',backgroundColor:'rgba(74,144,217,.1)',fill:true,tension:.3,pointRadius:4,pointBackgroundColor:'#4A90D9'}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+        scales:{y:{beginAtZero:true,max:10,ticks:{font:{size:10},callback:v=>v+'h'}},x:{ticks:{font:{size:10}}}}}
+    });
+  }
+};
+
+/* ==================== 2. 每日新闻 ==================== */
+const NewsModule = {
+  RSS_SOURCES:[
+    'https://rsshub.app/cls/telegraph',
+    'https://rsshub.app/36kr/newsflashes',
+    'https://rsshub.app/wallstreetcn/news/global',
+    'https://rsshub.app/jin10/flash'
+  ],
+  HOT_API:'https://api-hot.imsyy.top',
+  cache:null,
+  loading:false,
+  init(){
+    NewsModule.cache=DB.get('wb_news_cache',{version:1,news:null,summary:null,fetchedAt:null,date:null});
+    NewsModule.render();
+  },
+  async load(){
+    if(NewsModule.loading)return;
+    const today=Utils.todayStr();
+    // 当天已缓存则直接显示
+    if(NewsModule.cache.news&&NewsModule.cache.date===today){
+      NewsModule.render();return;
+    }
+    NewsModule.loading=true;
+    document.getElementById('news-list').innerHTML='<div class="loading"><div class="spinner"></div>加载中...</div>';
+    document.getElementById('news-summary').style.display='none';
+    try{
+      const news=await NewsModule.fetchAllRSS();
+      const summary=NewsModule.genSummary(news);
+      NewsModule.cache={version:1,news,summary,fetchedAt:new Date().toISOString(),date:today};
+      DB.set('wb_news_cache',NewsModule.cache);
+      NewsModule.render();
+    }catch(e){
+      // 兜底：显示缓存
+      if(NewsModule.cache.news){
+        Utils.showToast('网络异常，显示缓存数据');
+        NewsModule.render();
+      }else{
+        document.getElementById('news-list').innerHTML=`<div class="empty">加载失败，请检查网络后重试<br><button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="NewsModule.refresh()">重试</button></div>`;
+      }
+    }
+    NewsModule.loading=false;
+  },
+  async fetchAllRSS(){
+    // 三级兜底：allorigins → rss2json → 直接fetch
+    const results=await Promise.allSettled(NewsModule.RSS_SOURCES.map(src=>NewsModule.fetchViaAllorigins(src)));
+    let allNews=results.filter(r=>r.status==='fulfilled').flatMap(r=>r.value);
+    if(allNews.length===0){
+      // 尝试rss2json
+      const r2=await Promise.allSettled(NewsModule.RSS_SOURCES.map(src=>NewsModule.fetchViaRss2Json(src)));
+      allNews=r2.filter(r=>r.status==='fulfilled').flatMap(r=>r.value);
+    }
+    if(allNews.length===0)throw new Error('All sources failed');
+    // 去重 + 排序
+    const seen=new Set();allNews=allNews.filter(n=>{if(seen.has(n.title))return false;seen.add(n.title);return true;});
+    allNews.sort((a,b)=>new Date(b.pubDate||0)-new Date(a.pubDate||0));
+    return allNews.slice(0,40);
+  },
+  async fetchViaAllorigins(rssUrl){
+    const proxy=`https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`;
+    const res=await Utils.safeFetch(proxy);
+    const xml=await res.text();
+    return NewsModule.parseRSS(xml);
+  },
+  async fetchViaRss2Json(rssUrl){
+    const api=`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}&count=20`;
+    const res=await Utils.safeFetch(api);
+    const data=await res.json();
+    if(data.status!=='ok')throw new Error('rss2json error');
+    return(data.items||[]).map(it=>({title:it.title,summary:it.content?it.content.replace(/<[^>]+>/g,'').slice(0,150):'',pubDate:it.pubDate,link:it.link,source:NewsModule.srcName(rssUrl)}));
+  },
+  parseRSS(xml){
+    const doc=new DOMParser().parseFromString(xml,'text/xml');
+    return Array.from(doc.querySelectorAll('item')).slice(0,15).map(it=>{
+      const get=t=>{const e=it.querySelector(t);return e?e.textContent.trim():'';};
+      return{title:get('title'),summary:get('description').replace(/<[^>]+>/g,'').slice(0,150),pubDate:get('pubDate'),link:get('link'),source:'RSS'};
+    });
+  },
+  srcName(url){
+    if(url.includes('cls'))return'财联社';
+    if(url.includes('36kr'))return'36氪';
+    if(url.includes('wallstreetcn'))return'华尔街见闻';
+    if(url.includes('jin10'))return'金十';
+    return'RSS';
+  },
+  genSummary(newsList){
+    const freq={};
+    const stop=new Set(['今日','昨日','公司','市场','表示','目前','发布','宣布','相关','亿元','美元','记者','一线','快讯','消息']);
+    newsList.forEach(n=>{
+      const t=n.title||'';
+      for(let len=2;len<=4;len++)for(let i=0;i<=t.length-len;i++){
+        const w=t.substring(i,i+len);
+        if(/^[\u4e00-\u9fa5]+$/.test(w)&&!stop.has(w))freq[w]=(freq[w]||0)+1;
+      }
+    });
+    return Object.entries(freq).filter(([,c])=>c>=2).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([w])=>w);
+  },
+  render(){
+    if(!NewsModule.cache.news){document.getElementById('news-list').innerHTML='<div class="empty">点击刷新加载今日新闻</div>';return;}
+    const t=NewsModule.cache.fetchedAt?new Date(NewsModule.cache.fetchedAt):null;
+    document.getElementById('news-update-time').textContent=t?`更新于 ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`:'';
+    // 摘要
+    const sumBox=document.getElementById('news-summary');
+    if(NewsModule.cache.summary&&NewsModule.cache.summary.length>0){
+      sumBox.style.display='block';
+      sumBox.innerHTML=`<div class="s-title">今日市场关键词</div>${NewsModule.cache.summary.map(w=>`<span class="tag" style="background:#fff3cd">${w}</span>`).join('')}`;
+    }else{sumBox.style.display='none';}
+    // 列表
+    document.getElementById('news-list').innerHTML=NewsModule.cache.news.map(n=>{
+      const time=n.pubDate?new Date(n.pubDate):null;
+      const timeStr=time?`${String(time.getHours()).padStart(2,'0')}:${String(time.getMinutes()).padStart(2,'0')}`:'';
+      return`<div class="news-item"><div class="n-title">${n.title}</div>${n.summary?`<div class="n-summary">${n.summary}</div>`:''}<div class="n-meta"><span class="n-source">${n.source||'RSS'}</span>${timeStr?`<span>${timeStr}</span>`:''}${n.link?`<a href="${n.link}" target="_blank" style="color:var(--primary);text-decoration:none">查看全文 ›</a>`:''}</div></div>`;
+    }).join('');
+  },
+  refresh(){NewsModule.cache={version:1,news:null,summary:null,fetchedAt:null,date:null};DB.set('wb_news_cache',NewsModule.cache);NewsModule.load();}
+};
+
+/* ==================== 3. 英语学习（词库+词典+文章+口语） ==================== */
+const EnglishModule = {
+  VOCAB:[
+    {word:"passport",phonetic:"/ˈpɑːspɔːt/",meaning:"n. 护照",example:"Don't forget to bring your passport to the airport."},
+    {word:"boarding pass",phonetic:"/ˈbɔːdɪŋ pɑːs/",meaning:"n. 登机牌",example:"Please show your boarding pass at the gate."},
+    {word:"check-in",phonetic:"/tʃek ɪn/",meaning:"n./v. 办理登机手续",example:"The check-in counter opens two hours before departure."},
+    {word:"departure",phonetic:"/dɪˈpɑːtʃə/",meaning:"n. 出发；起飞",example:"The departure time has been changed to 3 PM."},
+    {word:"arrival",phonetic:"/əˈraɪvl/",meaning:"n. 到达",example:"Our arrival in Tokyo is scheduled for midnight."},
+    {word:"luggage",phonetic:"/ˈlʌɡɪdʒ/",meaning:"n. 行李",example:"How much luggage can I bring on the plane?"},
+    {word:"carry-on",phonetic:"/ˈkæri ɒn/",meaning:"n. 随身行李",example:"You can bring one carry-on bag on board."},
+    {word:"baggage claim",phonetic:"/ˈbæɡɪdʒ kleɪm/",meaning:"n. 行李提取处",example:"Meet me at the baggage claim area."},
+    {word:"gate",phonetic:"/ɡeɪt/",meaning:"n. 登机口",example:"Our gate number is B12."},
+    {word:"terminal",phonetic:"/ˈtɜːmɪnl/",meaning:"n. 航站楼",example:"The international terminal is across the street."},
+    {word:"layover",phonetic:"/ˈleɪəʊvə/",meaning:"n. 中转停留",example:"We have a three-hour layover in Singapore."},
+    {word:"direct flight",phonetic:"/dəˈrekt flaɪt/",meaning:"n. 直飞航班",example:"I prefer a direct flight to save time."},
+    {word:"customs",phonetic:"/ˈkʌstəmz/",meaning:"n. 海关",example:"We need to go through customs after landing."},
+    {word:"visa",phonetic:"/ˈviːzə/",meaning:"n. 签证",example:"You need a visa to enter the country."},
+    {word:"itinerary",phonetic:"/aɪˈtɪnərəri/",meaning:"n. 行程表",example:"Here is our travel itinerary for the week."},
+    {word:"destination",phonetic:"/ˌdestɪˈneɪʃn/",meaning:"n. 目的地",example:"Paris is a popular tourist destination."},
+    {word:"souvenir",phonetic:"/ˌsuːvəˈnɪə/",meaning:"n. 纪念品",example:"I bought a souvenir for my mother."},
+    {word:"tourist attraction",phonetic:"/ˈtʊərɪst əˈtrækʃn/",meaning:"n. 旅游景点",example:"The museum is a famous tourist attraction."},
+    {word:"guidebook",phonetic:"/ˈɡaɪdbʊk/",meaning:"n. 旅游指南",example:"I bought a guidebook before the trip."},
+    {word:"tour guide",phonetic:"/tʊə ɡaɪd/",meaning:"n. 导游",example:"Our tour guide speaks three languages."},
+    {word:"excursion",phonetic:"/ɪkˈskɜːʃn/",meaning:"n. 短途旅行",example:"We booked a boat excursion to the island."},
+    {word:"adventure",phonetic:"/ədˈventʃə/",meaning:"n. 冒险",example:"Traveling alone is a great adventure."},
+    {word:"explore",phonetic:"/ɪkˈsplɔː/",meaning:"v. 探索",example:"We love to explore new cities on foot."},
+    {word:"wander",phonetic:"/ˈwɒndə/",meaning:"v. 漫游",example:"We wandered through the old town all afternoon."},
+    {word:"scenic",phonetic:"/ˈsiːnɪk/",meaning:"adj. 风景优美的",example:"The train ride offers scenic views of the mountains."},
+    {word:"breathtaking",phonetic:"/ˈbreθteɪkɪŋ/",meaning:"adj. 令人惊叹的",example:"The view from the top was breathtaking."},
+    {word:"spectacular",phonetic:"/spekˈtækjələ/",meaning:"adj. 壮观的",example:"The sunset over the ocean was spectacular."},
+    {word:"charming",phonetic:"/ˈtʃɑːmɪŋ/",meaning:"adj. 迷人的",example:"We stayed in a charming little village."},
+    {word:"picturesque",phonetic:"/ˌpɪktʃəˈresk/",meaning:"adj. 如画般的",example:"The countryside is truly picturesque."},
+    {word:"landmark",phonetic:"/ˈlændmɑːk/",meaning:"n. 地标",example:"The Eiffel Tower is a famous landmark."},
+    {word:"monument",phonetic:"/ˈmɒnjumənt/",meaning:"n. 纪念碑",example:"The monument was built in 1850."},
+    {word:"cathedral",phonetic:"/kəˈθiːdrəl/",meaning:"n. 大教堂",example:"The cathedral dates back to the 12th century."},
+    {word:"castle",phonetic:"/ˈkɑːsl/",meaning:"n. 城堡",example:"We visited a medieval castle on the hill."},
+    {word:"museum",phonetic:"/mjuˈziːəm/",meaning:"n. 博物馆",example:"The museum is closed on Mondays."},
+    {word:"gallery",phonetic:"/ˈɡæləri/",meaning:"n. 美术馆",example:"The art gallery has a new exhibition."},
+    {word:"fountain",phonetic:"/ˈfaʊntən/",meaning:"n. 喷泉",example:"We met at the fountain in the square."},
+    {word:"plaza",phonetic:"/ˈplɑːzə/",meaning:"n. 广场",example:"The plaza was full of tourists."},
+    {word:"market",phonetic:"/ˈmɑːkɪt/",meaning:"n. 市场",example:"The local market sells fresh fruit and vegetables."},
+    {word:"bazaar",phonetic:"/bəˈzɑː/",meaning:"n. 集市",example:"The bazaar was a maze of narrow streets."},
+    {word:"cuisine",phonetic:"/kwɪˈziːn/",meaning:"n. 烹饪；菜系",example:"Italian cuisine is famous worldwide."},
+    {word:"delicacy",phonetic:"/ˈdelɪkəsi/",meaning:"n. 美味佳肴",example:"Sushi is a Japanese delicacy."},
+    {word:"local specialty",phonetic:"/ˈləʊkl ˈspeʃəlti/",meaning:"n. 当地特产",example:"This restaurant serves local specialties."},
+    {word:"appetizer",phonetic:"/ˈæpɪtaɪzə/",meaning:"n. 开胃菜",example:"We ordered two appetizers to share."},
+    {word:"beverage",phonetic:"/ˈbevərɪdʒ/",meaning:"n. 饮料",example:"What beverage would you like with your meal?"},
+    {word:"dessert",phonetic:"/dɪˈzɜːt/",meaning:"n. 甜点",example:"The chocolate cake is our best dessert."},
+    {word:"buffet",phonetic:"/ˈbʊfeɪ/",meaning:"n. 自助餐",example:"The hotel offers a breakfast buffet."},
+    {word:"tip",phonetic:"/tɪp/",meaning:"n./v. 小费",example:"It's customary to tip 15% in restaurants here."},
+    {word:"bill",phonetic:"/bɪl/",meaning:"n. 账单",example:"Could we have the bill, please?"},
+    {word:"reservation",phonetic:"/ˌrezəˈveɪʃn/",meaning:"n. 预订",example:"I have a reservation for two at 7 PM."},
+    {word:"book",phonetic:"/bʊk/",meaning:"v. 预订",example:"I want to book a room for three nights."},
+    {word:"accommodation",phonetic:"/əˌkɒməˈdeɪʃn/",meaning:"n. 住宿",example:"We need to find accommodation for tonight."},
+    {word:"hostel",phonetic:"/ˈhɒstl/",meaning:"n. 青年旅舍",example:"Staying at a hostel is a great way to meet travelers."},
+    {word:"inn",phonetic:"/ɪn/",meaning:"n. 小旅馆",example:"We stayed at a cozy inn in the countryside."},
+    {word:"reception",phonetic:"/rɪˈsepʃn/",meaning:"n. 前台",example:"Please pick up your key at reception."},
+    {word:"amenities",phonetic:"/əˈmiːnətiz/",meaning:"n. 设施",example:"The hotel amenities include a pool and gym."},
+    {word:"room service",phonetic:"/ruːm ˈsɜːvɪs/",meaning:"n. 客房服务",example:"I ordered breakfast through room service."},
+    {word:"housekeeping",phonetic:"/ˈhaʊskiːpɪŋ/",meaning:"n. 客房清洁",example:"Housekeeping comes every morning at 9."},
+    {word:"checkout",phonetic:"/ˈtʃekaʊt/",meaning:"n. 退房",example:"Checkout is at 11 AM."},
+    {word:"concierge",phonetic:"/ˌkɒnsiˈeəʒ/",meaning:"n. 礼宾部",example:"The concierge can help you book tickets."},
+    {word:"subway",phonetic:"/ˈsʌbweɪ/",meaning:"n. 地铁",example:"Take the subway to the city center."},
+    {word:"platform",phonetic:"/ˈplætfɔːm/",meaning:"n. 站台",example:"The train departs from platform 5."},
+    {word:"ticket",phonetic:"/ˈtɪkɪt/",meaning:"n. 车票",example:"I need to buy a one-way ticket."},
+    {word:"fare",phonetic:"/feə/",meaning:"n. 票价",example:"The bus fare is two dollars."},
+    {word:"transfer",phonetic:"/trænsˈfɜː/",meaning:"n./v. 换乘",example:"You need to transfer at the next station."},
+    {word:"commute",phonetic:"/kəˈmjuːt/",meaning:"n./v. 通勤",example:"I commute by train every day."},
+    {word:"cab",phonetic:"/kæb/",meaning:"n. 出租车",example:"Let's take a cab to the airport."},
+    {word:"ride",phonetic:"/raɪd/",meaning:"n./v. 乘坐",example:"The ride takes about 20 minutes."},
+    {word:"route",phonetic:"/ruːt/",meaning:"n. 路线",example:"This is the fastest route to the beach."},
+    {word:"direction",phonetic:"/dəˈrekʃn/",meaning:"n. 方向",example:"Can you give me directions to the station?"},
+    {word:"map",phonetic:"/mæp/",meaning:"n. 地图",example:"Let me check the map on my phone."},
+    {word:"navigate",phonetic:"/ˈnævɪɡeɪt/",meaning:"v. 导航",example:"I used GPS to navigate the city."},
+    {word:"lost",phonetic:"/lɒst/",meaning:"adj. 迷路的",example:"We got lost in the old town."},
+    {word:"landmark",phonetic:"/ˈlændmɑːk/",meaning:"n. 地标",example:"Look for the tall building as a landmark."},
+    {word:"intersection",phonetic:"/ˌɪntəˈsekʃn/",meaning:"n. 十字路口",example:"Turn left at the intersection."},
+    {word:"sidewalk",phonetic:"/ˈsaɪdwɔːk/",meaning:"n. 人行道",example:"Watch out for bikes on the sidewalk."},
+    {word:"pedestrian",phonetic:"/pəˈdestriən/",meaning:"n. 行人",example:"This is a pedestrian-only street."},
+    {word:"currency",phonetic:"/ˈkʌrənsi/",meaning:"n. 货币",example:"What currency do they use here?"},
+    {word:"exchange rate",phonetic:"/ɪksˈtʃeɪndʒ reɪt/",meaning:"n. 汇率",example:"The exchange rate is very good today."},
+    {word:"cash",phonetic:"/kæʃ/",meaning:"n. 现金",example:"Do you accept cash?"},
+    {word:"credit card",phonetic:"/ˈkredɪt kɑːd/",meaning:"n. 信用卡",example:"Can I pay by credit card?"},
+    {word:"receipt",phonetic:"/rɪˈsiːt/",meaning:"n. 收据",example:"Please keep the receipt for your records."},
+    {word:"refund",phonetic:"/ˈriːfʌnd/",meaning:"n./v. 退款",example:"I'd like a refund for this ticket."},
+    {word:"discount",phonetic:"/ˈdɪskaʊnt/",meaning:"n. 折扣",example:"Is there a discount for students?"},
+    {word:"bargain",phonetic:"/ˈbɑːɡɪn/",meaning:"n./v. 讨价还价",example:"You can bargain at the local market."},
+    {word:"duty-free",phonetic:"/ˌdjuːti ˈfriː/",meaning:"adj. 免税的",example:"I bought perfume at the duty-free shop."},
+    {word:"phrasebook",phonetic:"/ˈfreɪzbʊk/",meaning:"n. 常用语手册",example:"I bought a phrasebook for the trip."},
+    {word:"translate",phonetic:"/trænsˈleɪt/",meaning:"v. 翻译",example:"Can you translate this for me?"},
+    {word:"fluent",phonetic:"/ˈfluːənt/",meaning:"adj. 流利的",example:"She is fluent in three languages."},
+    {word:"accent",phonetic:"/ˈæksənt/",meaning:"n. 口音",example:"He speaks English with a French accent."},
+    {word:"gesture",phonetic:"/ˈdʒestʃə/",meaning:"n. 手势",example:"I used hand gestures to communicate."},
+    {word:"misunderstand",phonetic:"/ˌmɪsʌndəˈstænd/",meaning:"v. 误解",example:"I misunderstood the directions."},
+    {word:"communicate",phonetic:"/kəˈmjuːnɪkeɪt/",meaning:"v. 交流",example:"We managed to communicate despite the language barrier."},
+    {word:"delay",phonetic:"/dɪˈleɪ/",meaning:"n./v. 延误",example:"Our flight was delayed by two hours."},
+    {word:"cancel",phonetic:"/ˈkænsl/",meaning:"v. 取消",example:"The airline canceled our flight."},
+    {word:"refund",phonetic:"/ˈriːfʌnd/",meaning:"n./v. 退款",example:"Can I get a refund for the canceled tour?"},
+    {word:"emergency",phonetic:"/iˈmɜːdʒənsi/",meaning:"n. 紧急情况",example:"Call this number in case of emergency."},
+    {word:"pharmacy",phonetic:"/ˈfɑːməsi/",meaning:"n. 药店",example:"I need to find a pharmacy nearby."},
+    {word:"hospital",phonetic:"/ˈhɒspɪtl/",meaning:"n. 医院",example:"The hospital is on the next street."},
+    {word:"embassy",phonetic:"/ˈembəsi/",meaning:"n. 大使馆",example:"Contact the embassy if you lose your passport."},
+    {word:"insurance",phonetic:"/ɪnˈʃʊərəns/",meaning:"n. 保险",example:"Travel insurance is highly recommended."},
+    {word:"theft",phonetic:"/θeft/",meaning:"n. 偷窃",example:"Report the theft to the police immediately."},
+    {word:"lost",phonetic:"/lɒst/",meaning:"adj. 丢失的",example:"I lost my wallet on the train."},
+    {word:"found",phonetic:"/faʊnd/",meaning:"v. 找到",example:"Someone found my phone and returned it."},
+    {word:"help",phonetic:"/help/",meaning:"n./v. 帮助",example:"Can you help me find this address?"},
+    {word:"assist",phonetic:"/əˈsɪst/",meaning:"v. 协助",example:"The staff will assist you with your bags."},
+    {word:"recommend",phonetic:"/ˌrekəˈmend/",meaning:"v. 推荐",example:"Can you recommend a good restaurant?"},
+    {word:"suggest",phonetic:"/səˈdʒest/",meaning:"v. 建议",example:"I suggest visiting the museum in the morning."},
+    {word:"prefer",phonetic:"/prɪˈfɜː/",meaning:"v. 更喜欢",example:"I prefer traveling by train."},
+    {word:"available",phonetic:"/əˈveɪləbl/",meaning:"adj. 可用的",example:"Are there any rooms available tonight?"},
+    {word:"confirm",phonetic:"/kənˈfɜːm/",meaning:"v. 确认",example:"Please confirm your reservation by email."},
+    {word:"schedule",phonetic:"/ˈʃedjuːl/",meaning:"n. 时间表",example:"Let's check the train schedule."},
+    {word:"morning",phonetic:"/ˈmɔːnɪŋ/",meaning:"n. 早上",example:"We'll leave early in the morning."},
+    {word:"afternoon",phonetic:"/ˌɑːftəˈnuːn/",meaning:"n. 下午",example:"The tour starts in the afternoon."},
+    {word:"evening",phonetic:"/ˈiːvnɪŋ/",meaning:"n. 晚上",example:"Let's meet this evening for dinner."},
+    {word:"midnight",phonetic:"/ˈmɪdnaɪt/",meaning:"n. 午夜",example:"Our flight lands at midnight."},
+    {word:"dawn",phonetic:"/dɔːn/",meaning:"n. 黎明",example:"We woke up at dawn to see the sunrise."},
+    {word:"sunset",phonetic:"/ˈsʌnset/",meaning:"n. 日落",example:"The sunset over the ocean is beautiful."},
+    {word:"weekend",phonetic:"/ˌwiːkˈend/",meaning:"n. 周末",example:"We're going away for the weekend."},
+    {word:"weekday",phonetic:"/ˈwiːkdeɪ/",meaning:"n. 工作日",example:"The museum is less crowded on weekdays."},
+    {word:"season",phonetic:"/ˈsiːzn/",meaning:"n. 季节",example:"Summer is the peak tourist season."},
+    {word:"weather",phonetic:"/ˈweðə/",meaning:"n. 天气",example:"The weather is perfect for sightseeing."},
+    {word:"sunny",phonetic:"/ˈsʌni/",meaning:"adj. 晴朗的",example:"It's a sunny day, perfect for the beach."},
+    {word:"cloudy",phonetic:"/ˈklaʊdi/",meaning:"adj. 多云的",example:"It's a bit cloudy today."},
+    {word:"rainy",phonetic:"/ˈreɪni/",meaning:"adj. 下雨的",example:"Bring an umbrella, it might be rainy."},
+    {word:"windy",phonetic:"/ˈwɪndi/",meaning:"adj. 有风的",example:"It's too windy for a boat trip."},
+    {word:"foggy",phonetic:"/ˈfɒɡi/",meaning:"adj. 有雾的",example:"The mountains are foggy this morning."},
+    {word:"temperature",phonetic:"/ˈtemprətʃə/",meaning:"n. 温度",example:"The temperature drops at night."},
+    {word:"comfortable",phonetic:"/ˈkʌmfətəbl/",meaning:"adj. 舒适的",example:"The hotel room is very comfortable."},
+    {word:"convenient",phonetic:"/kənˈviːniənt/",meaning:"adj. 方便的",example:"The location is very convenient for sightseeing."},
+    {word:"spacious",phonetic:"/ˈspeɪʃəs/",meaning:"adj. 宽敞的",example:"The hotel room is quite spacious."},
+    {word:"cozy",phonetic:"/ˈkəʊzi/",meaning:"adj. 温馨的",example:"The cafe has a cozy atmosphere."},
+    {word:"luxurious",phonetic:"/lʌɡˈʒʊəriəs/",meaning:"adj. 奢华的",example:"We stayed at a luxurious resort."},
+    {word:"budget",phonetic:"/ˈbʌdʒɪt/",meaning:"n. 预算",example:"We're traveling on a tight budget."},
+    {word:"affordable",phonetic:"/əˈfɔːdəbl/",meaning:"adj. 负担得起的",example:"The food here is affordable and delicious."},
+    {word:"expensive",phonetic:"/ɪkˈspensɪv/",meaning:"adj. 昂贵的",example:"Tokyo can be quite expensive."},
+    {word:"cheap",phonetic:"/tʃiːp/",meaning:"adj. 便宜的",example:"Street food is cheap and tasty."},
+    {word:"free",phonetic:"/friː/",meaning:"adj. 免费的",example:"Admission to the park is free."},
+    {word:"price",phonetic:"/praɪs/",meaning:"n. 价格",example:"What's the price of this ticket?"},
+    {word:"cost",phonetic:"/kɒst/",meaning:"n./v. 花费",example:"How much does the tour cost?"},
+    {word:"fee",phonetic:"/fiː/",meaning:"n. 费用",example:"There's an entrance fee for the museum."},
+    {word:"charge",phonetic:"/tʃɑːdʒ/",meaning:"n./v. 收费",example:"Do they charge for wifi?"},
+    {word:"camera",phonetic:"/ˈkæmərə/",meaning:"n. 相机",example:"Don't forget your camera!"},
+    {word:"photo",phonetic:"/ˈfəʊtəʊ/",meaning:"n. 照片",example:"Let's take a photo here."},
+    {word:"snapshot",phonetic:"/ˈsnæpʃɒt/",meaning:"n. 快照",example:"I took a quick snapshot of the sunset."},
+    {word:"view",phonetic:"/vjuː/",meaning:"n. 景色",example:"The view from the top is amazing."},
+    {word:"landscape",phonetic:"/ˈlændskeɪp/",meaning:"n. 风景",example:"The landscape was stunning."},
+    {word:"sunrise",phonetic:"/ˈsʌnraɪz/",meaning:"n. 日出",example:"We climbed the mountain to see the sunrise."},
+    {word:"beach",phonetic:"/biːtʃ/",meaning:"n. 海滩",example:"The beach was crowded with tourists."},
+    {word:"island",phonetic:"/ˈaɪlənd/",meaning:"n. 岛屿",example:"We took a ferry to the island."},
+    {word:"mountain",phonetic:"/ˈmaʊntən/",meaning:"n. 山",example:"The mountains are covered in snow."},
+    {word:"valley",phonetic:"/ˈvæli/",meaning:"n. 山谷",example:"The valley is beautiful in spring."},
+    {word:"waterfall",phonetic:"/ˈwɔːtəfɔːl/",meaning:"n. 瀑布",example:"The waterfall is a must-see attraction."},
+    {word:"forest",phonetic:"/ˈfɒrɪst/",meaning:"n. 森林",example:"We hiked through a dense forest."},
+    {word:"trail",phonetic:"/treɪl/",meaning:"n. 小径",example:"This hiking trail is very popular."},
+    {word:"hike",phonetic:"/haɪk/",meaning:"n./v. 徒步",example:"Let's go for a hike in the mountains."},
+    {word:"camp",phonetic:"/kæmp/",meaning:"n./v. 露营",example:"We camped by the lake overnight."},
+    {word:"tent",phonetic:"/tent/",meaning:"n. 帐篷",example:"We set up the tent before dark."},
+    {word:"ferry",phonetic:"/ˈferi/",meaning:"n. 渡轮",example:"The ferry crosses the channel every hour."},
+    {word:"cruise",phonetic:"/kruːz/",meaning:"n. 邮轮",example:"We went on a river cruise at sunset."},
+    {word:"yacht",phonetic:"/jɒt/",meaning:"n. 游艇",example:"They rented a yacht for the day."},
+    {word:"bicycle",phonetic:"/ˈbaɪsɪkl/",meaning:"n. 自行车",example:"We rented bicycles to explore the city."},
+    {word:"rent",phonetic:"/rent/",meaning:"n./v. 租",example:"We decided to rent a car for the trip."},
+    {word:"passport control",phonetic:"/ˈpɑːspɔːt kənˈtrəʊl/",meaning:"n. 护照检查",example:"Please proceed to passport control."},
+    {word:"security check",phonetic:"/sɪˈkjʊərəti tʃek/",meaning:"n. 安检",example:"Please remove your shoes for the security check."},
+    {word:"duty",phonetic:"/ˈdjuːti/",meaning:"n. 关税",example:"You may need to pay duty on certain goods."},
+    {word:"declare",phonetic:"/dɪˈkleə/",meaning:"v. 申报",example:"Do you have anything to declare?"},
+    {word:"prohibited",phonetic:"/prəˈhɪbɪtɪd/",meaning:"adj. 禁止的",example:"These items are prohibited on the plane."},
+    {word:"allow",phonetic:"/əˈlaʊ/",meaning:"v. 允许",example:"Are pets allowed in the hotel?"},
+    {word:"permit",phonetic:"/pəˈmɪt/",meaning:"n./v. 许可",example:"You need a permit to hike this trail."},
+    {word:"rule",phonetic:"/ruːl/",meaning:"n. 规则",example:"Please follow the park rules."},
+    {word:"regulation",phonetic:"/ˌreɡjuˈleɪʃn/",meaning:"n. 规定",example:"Check the visa regulations before traveling."},
+    {word:"friendly",phonetic:"/ˈfrendli/",meaning:"adj. 友好的",example:"The locals are very friendly to tourists."},
+    {word:"welcome",phonetic:"/ˈwelkəm/",meaning:"n./v. 欢迎",example:"You're welcome to stay with us."},
+    {word:"greet",phonetic:"/ɡriːt/",meaning:"v. 问候",example:"The host greeted us warmly."},
+    {word:"hospitality",phonetic:"/ˌhɒspɪˈtæləti/",meaning:"n. 好客",example:"I was impressed by their hospitality."},
+    {word:"culture",phonetic:"/ˈkʌltʃə/",meaning:"n. 文化",example:"Learning about the local culture is fascinating."},
+    {word:"tradition",phonetic:"/trəˈdɪʃn/",meaning:"n. 传统",example:"This festival is an old tradition."},
+    {word:"festival",phonetic:"/ˈfestɪvl/",meaning:"n. 节日",example:"We arrived during the summer festival."},
+    {word:"celebration",phonetic:"/ˌselɪˈbreɪʃn/",meaning:"n. 庆祝",example:"The celebration lasted all night."},
+    {word:"parade",phonetic:"/pəˈreɪd/",meaning:"n. 游行",example:"The parade went through the main street."},
+    {word:"fireworks",phonetic:"/ˈfaɪəwɜːks/",meaning:"n. 烟花",example:"The fireworks were spectacular."},
+    {word:"temple",phonetic:"/ˈtempl/",meaning:"n. 寺庙",example:"We visited an ancient Buddhist temple."},
+    {word:"shrine",phonetic:"/ʃraɪn/",meaning:"n. 神社",example:"The shrine is a sacred place."},
+    {word:"statue",phonetic:"/ˈstætʃuː/",meaning:"n. 雕像",example:"The statue stands in the center of the square."},
+    {word:"exhibition",phonetic:"/ˌeksɪˈbɪʃn/",meaning:"n. 展览",example:"The museum has a new art exhibition."},
+    {word:"performance",phonetic:"/pəˈfɔːməns/",meaning:"n. 表演",example:"We watched a traditional dance performance."},
+    {word:"concert",phonetic:"/ˈkɒnsət/",meaning:"n. 音乐会",example:"We bought tickets for a concert tonight."},
+    {word:"ticket office",phonetic:"/ˈtɪkɪt ˈɒfɪs/",meaning:"n. 售票处",example:"Buy tickets at the ticket office."},
+    {word:"queue",phonetic:"/kjuː/",meaning:"n./v. 排队",example:"We had to queue for an hour."},
+    {word:"crowded",phonetic:"/ˈkraʊdɪd/",meaning:"adj. 拥挤的",example:"The beach was very crowded."},
+    {word:"quiet",phonetic:"/ˈkwaɪət/",meaning:"adj. 安静的",example:"The village is peaceful and quiet."},
+    {word:"peaceful",phonetic:"/ˈpiːsfl/",meaning:"adj. 宁静的",example:"It's a peaceful little town."},
+    {word:"vibrant",phonetic:"/ˈvaɪbrənt/",meaning:"adj. 充满活力的",example:"The night market is vibrant and colorful."},
+    {word:"lively",phonetic:"/ˈlaɪvli/",meaning:"adj. 热闹的",example:"The square was lively on Saturday night."},
+    {word:"exciting",phonetic:"/ɪkˈsaɪtɪŋ/",meaning:"adj. 令人兴奋的",example:"The trip was full of exciting moments."},
+    {word:"memorable",phonetic:"/ˈmemərəbl/",meaning:"adj. 难忘的",example:"It was a truly memorable experience."},
+    {word:"unforgettable",phonetic:"/ˌʌnfəˈɡetəbl/",meaning:"adj. 难忘的",example:"The sunset was unforgettable."},
+    {word:"amazing",phonetic:"/əˈmeɪzɪŋ/",meaning:"adj. 令人惊叹的",example:"The food here is amazing!"},
+    {word:"awesome",phonetic:"/ˈɔːsəm/",meaning:"adj. 极好的",example:"The view from the top is awesome."},
+    {word:"fantastic",phonetic:"/fænˈtæstɪk/",meaning:"adj. 极好的",example:"We had a fantastic time in Bali."},
+    {word:"wonderful",phonetic:"/ˈwʌndəfl/",meaning:"adj. 美妙的",example:"What a wonderful trip!"},
+    {word:"delicious",phonetic:"/dɪˈlɪʃəs/",meaning:"adj. 美味的",example:"The local food is delicious."},
+    {word:"tasty",phonetic:"/ˈteɪsti/",meaning:"adj. 好吃的",example:"This street food is really tasty."},
+    {word:"fresh",phonetic:"/freʃ/",meaning:"adj. 新鲜的",example:"The seafood here is very fresh."},
+    {word:"spicy",phonetic:"/ˈspaɪsi/",meaning:"adj. 辣的",example:"Thai food can be quite spicy."},
+    {word:"sweet",phonetic:"/swiːt/",meaning:"adj. 甜的",example:"The dessert was too sweet for me."},
+    {word:"sour",phonetic:"/ˈsaʊə/",meaning:"adj. 酸的",example:"The soup has a sour taste."},
+    {word:"crispy",phonetic:"/ˈkrɪspi/",meaning:"adj. 脆的",example:"The fried chicken is crispy."},
+    {word:"grilled",phonetic:"/ɡrɪld/",meaning:"adj. 烤的",example:"I ordered grilled fish."},
+    {word:"steamed",phonetic:"/stiːmd/",meaning:"adj. 蒸的",example:"The dumplings are steamed."},
+    {word:"raw",phonetic:"/rɔː/",meaning:"adj. 生的",example:"Sushi is made with raw fish."},
+    {word:"vegetarian",phonetic:"/ˌvedʒəˈteəriən/",meaning:"adj./n. 素食的",example:"Do you have vegetarian options?"},
+    {word:"allergy",phonetic:"/ˈælədʒi/",meaning:"n. 过敏",example:"I have a peanut allergy."},
+    {word:"menu",phonetic:"/ˈmenjuː/",meaning:"n. 菜单",example:"Could we see the menu, please?"},
+    {word:"order",phonetic:"/ˈɔːdə/",meaning:"n./v. 点餐",example:"Are you ready to order?"},
+    {word:"waiter",phonetic:"/ˈweɪtə/",meaning:"n. 服务员",example:"The waiter brought us water."},
+    {word:"service",phonetic:"/ˈsɜːvɪs/",meaning:"n. 服务",example:"The service at this restaurant is excellent."},
+    {word:"delicious",phonetic:"/dɪˈlɪʃəs/",meaning:"adj. 美味的",example:"This dish is absolutely delicious."},
+    {word:"portion",phonetic:"/ˈpɔːʃn/",meaning:"n. 份量",example:"The portions are quite large here."},
+    {word:"takeaway",phonetic:"/ˈteɪkəweɪ/",meaning:"n. 外卖",example:"I'd like this for takeaway, please."},
+    {word:"breakfast",phonetic:"/ˈbrekfəst/",meaning:"n. 早餐",example:"Breakfast is included in the room price."},
+    {word:"lunch",phonetic:"/lʌntʃ/",meaning:"n. 午餐",example:"We had a quick lunch at a cafe."},
+    {word:"dinner",phonetic:"/ˈdɪnə/",meaning:"n. 晚餐",example:"Let's have dinner at that Italian place."},
+    {word:"snack",phonetic:"/snæk/",meaning:"n. 小吃",example:"I bought some snacks for the road."},
+    {word:"thirsty",phonetic:"/ˈθɜːsti/",meaning:"adj. 渴的",example:"I'm thirsty after the long walk."},
+    {word:"hungry",phonetic:"/ˈhʌŋɡri/",meaning:"adj. 饿的",example:"We're hungry, let's find a restaurant."},
+    {word:"rest",phonetic:"/rest/",meaning:"n./v. 休息",example:"Let's rest here for a while."},
+    {word:"relax",phonetic:"/rɪˈlæks/",meaning:"v. 放松",example:"I like to relax on the beach."},
+    {word:"tired",phonetic:"/ˈtaɪəd/",meaning:"adj. 累的",example:"I'm tired after the long flight."},
+    {word:"refreshed",phonetic:"/rɪˈfreʃt/",meaning:"adj. 精神焕发的",example:"I feel refreshed after a good night's sleep."},
+    {word:"jet lag",phonetic:"/ˈdʒet læɡ/",meaning:"n. 时差",example:"I'm suffering from jet lag."},
+    {word:"sunscreen",phonetic:"/ˈsʌnskriːn/",meaning:"n. 防晒霜",example:"Don't forget to apply sunscreen."},
+    {word:"souvenir shop",phonetic:"/ˈsuːvənɪə ʃɒp/",meaning:"n. 纪念品店",example:"There's a souvenir shop near the exit."},
+    {word:"restroom",phonetic:"/ˈrestruːm/",meaning:"n. 洗手间",example:"Where is the nearest restroom?"},
+    {word:"information desk",phonetic:"/ˌɪnfəˈmeɪʃn desk/",meaning:"n. 问询处",example:"Ask at the information desk for directions."},
+    {word:"sign",phonetic:"/saɪn/",meaning:"n. 标志",example:"Follow the signs to the exit."},
+    {word:"exit",phonetic:"/ˈeksɪt/",meaning:"n. 出口",example:"The exit is on your right."},
+    {word:"entrance",phonetic:"/ˈentrəns/",meaning:"n. 入口",example:"The entrance is around the corner."},
+    {word:"open",phonetic:"/ˈəʊpən/",meaning:"adj./v. 营业的",example:"What time does the museum open?"},
+    {word:"close",phonetic:"/kləʊz/",meaning:"v. 关门",example:"The shops close at 9 PM."},
+    {word:"early",phonetic:"/ˈɜːli/",meaning:"adv. 早",example:"We should arrive early to avoid crowds."},
+    {word:"late",phonetic:"/leɪt/",meaning:"adv. 晚",example:"The train is running late."},
+    {word:"on time",phonetic:"/ɒn taɪm/",meaning:"adv. 准时",example:"The flight departed on time."},
+    {word:"hurry",phonetic:"/ˈhʌri/",meaning:"n./v. 匆忙",example:"No hurry, we have plenty of time."},
+    {word:"wait",phonetic:"/weɪt/",meaning:"v. 等待",example:"Please wait here for a moment."},
+    {word:"meet",phonetic:"/miːt/",meaning:"v. 见面",example:"Let's meet at the hotel lobby."},
+    {word:"gather",phonetic:"/ˈɡæðə/",meaning:"v. 集合",example:"We'll gather at the entrance at 9 AM."},
+    {word:"depart",phonetic:"/dɪˈpɑːt/",meaning:"v. 出发",example:"The tour departs at 8 AM sharp."},
+    {word:"return",phonetic:"/rɪˈtɜːn/",meaning:"v. 返回",example:"We return to the hotel at 6 PM."},
+    {word:"abroad",phonetic:"/əˈbrɔːd/",meaning:"adv. 在国外",example:"I've never traveled abroad before."},
+    {word:"foreign",phonetic:"/ˈfɒrən/",meaning:"adj. 外国的",example:"It's fun to explore a foreign city."},
+    {word:"overseas",phonetic:"/ˌəʊvəˈsiːz/",meaning:"adv. 海外",example:"I bought this souvenir overseas."},
+    {word:"local",phonetic:"/ˈləʊkl/",meaning:"adj. 当地的",example:"Try the local cuisine."},
+    {word:"native",phonetic:"/ˈneɪtɪv/",meaning:"adj. 本地的",example:"She is a native speaker of French."},
+    {word:"stranger",phonetic:"/ˈstreɪndʒə/",meaning:"n. 陌生人",example:"A stranger helped us with directions."},
+    {word:"fellow traveler",phonetic:"/ˈfeləʊ ˈtrævələ/",meaning:"n. 同行者",example:"I met a fellow traveler on the train."},
+    {word:"group",phonetic:"/ɡruːp/",meaning:"n. 团队",example:"Our tour group has fifteen people."},
+    {word:"alone",phonetic:"/əˈləʊn/",meaning:"adv. 独自",example:"I often travel alone."},
+    {word:"together",phonetic:"/təˈɡeðə/",meaning:"adv. 一起",example:"Let's travel together next time."}
+  ],
+  TEMPLATES:[
+    {title:"At the Airport ✈️",template:"I arrived at the airport early for my {0}. First, I went to the {1} counter to drop off my {2}. The agent told me my {3} was at Gate B12. After passing through {4}, I finally reached the gate and waited for boarding.",slots:5},
+    {title:"Checking in at the Hotel 🏨",template:"We arrived at the hotel and went straight to {0}. 'I have a {1} for two nights,' I said. The receptionist gave us our key and explained the hotel {2}. She mentioned that {3} is available 24 hours and we should ask the {4} for any restaurant recommendations.",slots:5},
+    {title:"Ordering at a Restaurant 🍽️",template:"The {1} handed us the {0} and asked if we were ready to {2}. I ordered a {3} dish and my friend chose a vegetarian option. 'Is the food very {4}?' I asked. 'A little, but very tasty,' the waiter replied with a smile.",slots:5},
+    {title:"Asking for Directions 🗺️",template:"We were {0} in the old town, so I asked a {1} for help. 'Excuse me, can you give me {2} to the museum?' I showed him my {3}. He pointed us toward the {4} and said it was a ten-minute walk.",slots:5},
+    {title:"At the Train Station 🚆",template:"I looked at the departures {0} to find our train. 'We need to go to {1} 5,' I told my friend. I checked the {2} — it said the {3} was delayed. We decided to grab a {4} while waiting.",slots:5},
+    {title:"Exploring a New City 🏙️",template:"We woke up early to {0} the city. The guidebook recommended visiting the famous {1} first. The view from the top was {2}. After taking lots of {3}, we wandered through a {4} little street full of cafes.",slots:5},
+    {title:"Shopping at the Market 🛍️",template:"The local {0} was full of colorful stalls. I wanted to buy a {1} for my family. 'How much does this {2}?' I asked the vendor. He told me the {3} and I tried to {4} a little. We finally agreed on a good deal.",slots:5},
+    {title:"A Day at the Beach 🏖️",template:"The {0} was absolutely beautiful today. We brought {1} to protect our skin. The water was perfect for a swim. After lunch, we went on a boat {2} to a nearby {3}. The {4} was so peaceful and quiet.",slots:5},
+    {title:"Dealing with an Emergency 🚨",template:"I realized I had {0} my passport at the hotel. We rushed back but couldn't find it. The hotel staff suggested we contact the {1}. They also recommended calling our travel {2} company. Thankfully, someone had {3} it and turned it in. What a {4} experience!",slots:5},
+    {title:"Making New Friends 🤝",template:"At the hostel, I met a {0} from Australia. We started to {1} about our trips. She was {2} in Japanese culture. We decided to {3} dinner together at a local restaurant. It was an {4} evening full of laughter.",slots:5},
+    {title:"A Scenic Road Trip 🚗",template:"We decided to {0} a car for the weekend. The {1} took us through the mountains. Every turn revealed a {2} view. We stopped at a {3} village for lunch. The whole trip was truly {4}.",slots:5},
+    {title:"Visiting a Temple ⛩️",template:"The ancient {0} was a must-see {1}. We learned about the local {2} from our guide. The {3} told us to remove our shoes before entering. Inside, the atmosphere was {4} and full of incense.",slots:5}
+  ],
+  // 旅游口语句子库（按场景分类）
+  SPEAK_SENTENCES:[
+    {en:"Excuse me, where is the nearest subway station?",zh:"打扰一下，最近的地铁站在哪里？",scene:"问路"},
+    {en:"Could you recommend a good local restaurant?",zh:"你能推荐一家好的当地餐厅吗？",scene:"餐饮"},
+    {en:"I'd like to check in. I have a reservation under the name Li.",zh:"我想办理入住。我用Li的名字预订了。",scene:"酒店"},
+    {en:"How much does this cost? Can I pay by credit card?",zh:"这个多少钱？可以用信用卡支付吗？",scene:"购物"},
+    {en:"What time does the museum open and close?",zh:"博物馆几点开门几点关门？",scene:"观光"},
+    {en:"I'd like to book a taxi to the airport, please.",zh:"我想预订一辆去机场的出租车。",scene:"交通"},
+    {en:"Could I have the menu, please? I'm ready to order.",zh:"请给我菜单好吗？我准备好点餐了。",scene:"餐饮"},
+    {en:"Is there a pharmacy nearby? I need some medicine.",zh:"附近有药店吗？我需要一些药。",scene:"紧急"},
+    {en:"Can you take a photo of us, please?",zh:"能帮我们拍张照吗？",scene:"社交"},
+    {en:"How long does the train ride take to Kyoto?",zh:"坐火车去京都需要多长时间？",scene:"交通"},
+    {en:"I think I'm lost. Can you show me on the map?",zh:"我想我迷路了。能在地图上指给我看吗？",scene:"问路"},
+    {en:"Does this train go to the city center?",zh:"这趟火车去市中心吗？",scene:"交通"},
+    {en:"I have a peanut allergy. Does this dish contain nuts?",zh:"我对花生过敏。这道菜含坚果吗？",scene:"餐饮"},
+    {en:"What's the weather forecast for tomorrow?",zh:"明天的天气预报是什么？",scene:"日常"},
+    {en:"I'd like to buy a one-way ticket to Osaka, please.",zh:"我想买一张去大阪的单程票。",scene:"交通"},
+    {en:"Could you call an ambulance? It's an emergency.",zh:"能叫救护车吗？这是紧急情况。",scene:"紧急"},
+    {en:"The view from here is absolutely breathtaking!",zh:"从这里看到的景色简直太美了！",scene:"观光"},
+    {en:"I'd like to rent a car for three days. What do I need?",zh:"我想租一辆车用三天。需要什么？",scene:"交通"},
+    {en:"Is breakfast included in the room rate?",zh:"房费含早餐吗？",scene:"酒店"},
+    {en:"Can I get a refund for this? It doesn't work properly.",zh:"这个可以退款吗？它不能正常使用。",scene:"购物"},
+    {en:"What time is checkout at this hotel?",zh:"这家酒店几点退房？",scene:"酒店"},
+    {en:"I'm looking for a souvenir shop. Any suggestions?",zh:"我在找纪念品店。有什么建议吗？",scene:"购物"},
+    {en:"Could you speak a little slower, please?",zh:"能说慢一点吗？",scene:"沟通"},
+    {en:"How do I get to the beach from here?",zh:"从这里怎么去海滩？",scene:"问路"},
+    {en:"This is delicious! What's in it?",zh:"太好吃了！里面有什么？",scene:"餐饮"},
+    {en:"I lost my passport. Where is the nearest embassy?",zh:"我丢了护照。最近的大使馆在哪里？",scene:"紧急"},
+    {en:"Can I have a window seat, please?",zh:"我可以要一个靠窗的座位吗？",scene:"机场"},
+    {en:"Is there free Wi-Fi at this hotel?",zh:"这家酒店有免费Wi-Fi吗？",scene:"酒店"},
+    {en:"What's your most popular dish?",zh:"你们最受欢迎的菜是什么？",scene:"餐饮"},
+    {en:"How much is the entrance fee for the temple?",zh:"寺庙的门票多少钱？",scene:"观光"}
+  ],
+  data:null,
+  wordIdx:0,
+  todayWords:[],
+  article:null,
+  showAns:false,
+  sentenceIdx:0,
+  todaySentences:[],
+  recorder:null,
+  recChunks:[],
+  isRecording:false,
+  recognition:null,
+  init(){
+    EnglishModule.data=DB.get('wb_english',{version:2,currentDay:1,streak:0,lastStudyDate:null,practiced:{}});
+    EnglishModule.checkNewDay();
+    EnglishModule.save();
+  },
+  save(){DB.set('wb_english',EnglishModule.data);},
+  checkNewDay(){
+    const today=Utils.todayStr();
+    // 初始化今日口语句子（每天5句，按天轮换）
+    const sStart=((EnglishModule.data.currentDay-1)*5)%EnglishModule.SPEAK_SENTENCES.length;
+    EnglishModule.todaySentences=[];
+    for(let i=0;i<5;i++){
+      EnglishModule.todaySentences.push(EnglishModule.SPEAK_SENTENCES[(sStart+i)%EnglishModule.SPEAK_SENTENCES.length]);
+    }
+    EnglishModule.sentenceIdx=0;
+    if(!EnglishModule.data.practiced)EnglishModule.data.practiced={};
+    if(!EnglishModule.data.practiced[today])EnglishModule.data.practiced[today]={};
+  },
+  generateArticle(){
+    const tpl=EnglishModule.TEMPLATES[Math.floor(Math.random()*EnglishModule.TEMPLATES.length)];
+    const selected=Utils.shuffle([...EnglishModule.todayWords]).slice(0,tpl.slots);
+    let content=tpl.template;
+    selected.forEach((w,i)=>{content=content.replace(`{${i}}`,`<span style="color:var(--primary);font-weight:600">_____</span>`);});
+    EnglishModule.article={title:tpl.title,content,answers:selected};
+    EnglishModule.showAns=false;
+  },
+  render(){
+    const today=Utils.todayStr();
+    EnglishModule.updateStreak();
+    // 口语练习进度
+    const practiced=EnglishModule.data.practiced&&EnglishModule.data.practiced[today]||{};
+    const practicedCount=Object.keys(EnglishModule.data.practiced&&EnglishModule.data.practiced[today]||{}).length;
+    const totalSentences=EnglishModule.todaySentences.length||5;
+    document.getElementById('eng-stats').textContent=`Day ${EnglishModule.data.currentDay}`;
+    document.getElementById('eng-streak').textContent=EnglishModule.data.streak;
+    document.getElementById('eng-practiced').textContent=Object.keys(EnglishModule.data.practiced||{}).length;
+    document.getElementById('eng-progress-text').textContent=`${practicedCount}/${totalSentences}`;
+    document.getElementById('eng-progress-bar').style.width=(practicedCount/totalSentences*100)+'%';
+    // 口语区域
+    EnglishModule.renderSpeakArea();
+    // 练习记录
+    EnglishModule.renderPracticeLog();
+    // API Key 设置区状态
+    EnglishModule.refreshApiKeyUI();
+  },
+  renderPracticeLog(){
+    const today=Utils.todayStr();
+    const log=EnglishModule.data.practiced&&EnglishModule.data.practiced[today]||{};
+    const el=document.getElementById('eng-practice-log');
+    const entries=Object.entries(log);
+    if(entries.length===0){el.innerHTML='<div class="empty"><span class="empty-emoji">🎤</span>今天还没练习，开始跟读吧！</div>';return;}
+    el.innerHTML=entries.map(([idx,r])=>{
+      const s=EnglishModule.todaySentences[parseInt(idx)];
+      const simColor=r.similarity>=0.7?'var(--success)':r.similarity>=0.4?'var(--warning)':'var(--danger)';
+      return`<div class="list-item"><div class="li-main"><div class="li-title">📍 ${s?s.scene:''} — ${s?s.en.slice(0,30)+'...':''}</div><div class="li-sub">匹配度 <b style="color:${simColor}">${Math.round(r.similarity*100)}%</b> · 单词命中 <b>${r.wordMatch}%</b></div></div><div class="li-right"><span class="badge ${r.similarity>=0.7?'badge-success':r.similarity>=0.4?'badge-warning':'badge-danger'}">${Math.round(r.similarity*100)}%</span></div></div>`;
+    }).join('');
+  },
+  async fetchDef(w){
+    if(w.meaning)return; // 已有内置释义
+    try{
+      const res=await Utils.safeFetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(w.word)}`);
+      const data=await res.json();
+      const e=data[0];
+      const def=e.meanings&&e.meanings[0]&&e.meanings[0].definitions[0];
+      if(def){
+        w.meaning=`${e.meanings[0].partOfSpeech}. ${def.definition}`;
+        if(def.example)w.example=def.example;
+        EnglishModule.render();
+      }
+    }catch(e){/* 静默失败，用内置 */}
+  },
+  renderSpeakArea(){
+    const s=EnglishModule.todaySentences[EnglishModule.sentenceIdx];
+    if(!s)return;
+    document.getElementById('eng-sentence-index').textContent=`${EnglishModule.sentenceIdx+1}/${EnglishModule.todaySentences.length}`;
+    const canRecog=EnglishModule.canRecognize();
+    const tip=canRecog
+      ?`<div style="font-size:12px;color:var(--text-2);margin-bottom:8px">🎬 场景：${s.scene} — 朗读句子后录音跟读，系统自动评分（${EnglishModule.getProviderLabel()}）</div>`
+      :`<div style="font-size:12px;color:var(--text-2);margin-bottom:8px">🎬 场景：${s.scene} — 未配置语音识别，可录音后回放对比。请在下方"语音识别设置"中填入 API Key 启用评分</div>`;
+    document.getElementById('eng-speak-area').innerHTML=tip;
+    document.getElementById('eng-sentence-card').innerHTML=
+      `<div style="font-size:16px;font-weight:700;color:var(--primary-dark);margin-bottom:8px;line-height:1.5">${s.en}</div>
+       <div style="font-size:13px;color:var(--text-2);line-height:1.5">${s.zh}</div>
+       <div style="margin-top:8px"><span class="tag">📍 ${s.scene}</span></div>`;
+  },
+  prevSentence(){if(EnglishModule.sentenceIdx>0){EnglishModule.sentenceIdx--;EnglishModule.renderSpeakArea();document.getElementById('eng-record-play').style.display='none';}},
+  nextSentence(){if(EnglishModule.sentenceIdx<EnglishModule.todaySentences.length-1){EnglishModule.sentenceIdx++;EnglishModule.renderSpeakArea();document.getElementById('eng-record-play').style.display='none';}},
+  prev(){/* kept for compatibility */},
+  next(){/* kept for compatibility */},
+  speakSentence(){
+    const s=EnglishModule.todaySentences[EnglishModule.sentenceIdx];
+    if(!s)return;
+    if(!('speechSynthesis'in window)){Utils.showToast('浏览器不支持语音');return;}
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(s.en);
+    u.lang='en-US';u.rate=0.85;
+    const vs=window.speechSynthesis.getVoices();
+    const ev=vs.find(v=>v.lang.startsWith('en'));
+    if(ev)u.voice=ev;
+    window.speechSynthesis.speak(u);
+  },
+  toggleRecord(){
+    if(EnglishModule.isRecording){EnglishModule.stopRecord();}
+    else{EnglishModule.startRecord();}
+  },
+  async startRecord(){
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      // 兼容 Safari：优先使用 audio/mp4，回退 webm
+      let mime='audio/webm';
+      if(!MediaRecorder.isTypeSupported(mime)){
+        for(const m of['audio/mp4','audio/mpeg','audio/ogg','audio/aac']){
+          if(MediaRecorder.isTypeSupported(m)){mime=m;break;}
+        }
+      }
+      EnglishModule.recorder=new MediaRecorder(stream);
+      EnglishModule.recMime=mime;
+      EnglishModule.recChunks=[];
+      EnglishModule.recorder.ondataavailable=e=>{if(e.data.size>0)EnglishModule.recChunks.push(e.data);};
+      EnglishModule.recorder.onstop=()=>{
+        const blob=new Blob(EnglishModule.recChunks,{type:EnglishModule.recMime});
+        EnglishModule.lastBlob=blob;
+        const url=URL.createObjectURL(blob);
+        document.getElementById('eng-audio').src=url;
+        document.getElementById('eng-record-play').style.display='block';
+        EnglishModule.tryRecognize();
+      };
+      EnglishModule.recorder.start();
+      EnglishModule.isRecording=true;
+      document.getElementById('eng-record-btn').textContent='⏹ 停止录音';
+      document.getElementById('eng-record-btn').classList.remove('btn-outline');
+      document.getElementById('eng-record-btn').classList.add('btn-danger');
+      // 浏览器内置语音识别（仅 Chrome）——Whisper 模式不启动
+      if(!EnglishModule.shouldUseWhisper()){
+        const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+        if(SR){
+          EnglishModule.recognition=new SR();
+          EnglishModule.recognition.lang='en-US';EnglishModule.recognition.interimResults=false;EnglishModule.recognition.maxAlternatives=1;
+          EnglishModule.recognition.onresult=e=>{
+            const result=e.results[0][0].transcript.trim().toLowerCase();
+            EnglishModule.scoreResult(result);
+          };
+          EnglishModule.recognition.onerror=()=>{document.getElementById('eng-recog-result').innerHTML='<div style="color:var(--text-2)">浏览器语音识别出错，可尝试在"语音识别设置"中启用 Whisper API</div>';};
+          try{EnglishModule.recognition.start();}catch(e){}
+        }
+      }
+    }catch(e){Utils.showToast('无法访问麦克风，请检查权限');}
+  },
+  stopRecord(){
+    if(EnglishModule.recorder&&EnglishModule.recorder.state==='recording')EnglishModule.recorder.stop();
+    if(EnglishModule.recorder&&EnglishModule.recorder.stream)EnglishModule.recorder.stream.getTracks().forEach(t=>t.stop());
+    if(EnglishModule.recognition){try{EnglishModule.recognition.stop();}catch(e){}}
+    EnglishModule.isRecording=false;
+    document.getElementById('eng-record-btn').textContent='🎤 录音跟读';
+    document.getElementById('eng-record-btn').classList.remove('btn-danger');
+    document.getElementById('eng-record-btn').classList.add('btn-outline');
+  },
+  // 评分核心：对比识别结果与目标句，保存并渲染
+  scoreResult(result){
+    result=(result||'').trim().toLowerCase();
+    const target=EnglishModule.todaySentences[EnglishModule.sentenceIdx].en.toLowerCase();
+    const sim=Utils.similarity(result,target);
+    const words=result.split(/\s+/).filter(w=>w.length>0);
+    const targetWords=target.split(/\s+/).filter(w=>w.length>0);
+    const wordMatch=Math.round(words.filter(w=>targetWords.includes(w)).length/Math.max(targetWords.length,1)*100);
+    const today=Utils.todayStr();
+    if(!EnglishModule.data.practiced[today])EnglishModule.data.practiced[today]={};
+    EnglishModule.data.practiced[today][EnglishModule.sentenceIdx]={similarity:sim,wordMatch:wordMatch,result:result,at:new Date().toISOString()};
+    EnglishModule.save();
+    document.getElementById('eng-recog-result').innerHTML=
+      `<div style="padding:12px;background:linear-gradient(135deg,#f6ffed,#e8f5e0);border-radius:12px;border:1px solid rgba(126,200,80,.2)">
+        <div style="margin-bottom:6px">🗣️ 你说了: <b>${result}</b></div>
+        <div style="margin-bottom:6px">📖 原句: <b>${EnglishModule.todaySentences[EnglishModule.sentenceIdx].en}</b></div>
+        <div style="font-size:15px;margin-top:8px">整体匹配度: <b style="font-size:20px;color:${sim>=0.7?'var(--success)':sim>=0.4?'var(--warning)':'var(--danger)'}">${Math.round(sim*100)}%</b>
+        <span style="margin-left:16px">单词命中: <b style="font-size:18px;color:${wordMatch>=70?'var(--success)':wordMatch>=40?'var(--warning)':'var(--danger)'}">${wordMatch}%</b></span></div>
+        <div style="margin-top:6px;font-size:12px;color:var(--text-2)">${sim>=0.7?'🌟 太棒了！':sim>=0.4?'👍 还不错，继续加油！':'💪 多练几遍会更好的！'}</div>
+      </div>`;
+    EnglishModule.render();
+  },
+  // 录音结束后的识别调度：优先 Whisper，回退内置 SR
+  async tryRecognize(){
+    if(EnglishModule.shouldUseWhisper()){
+      if(!EnglishModule.getApiKey()){
+        document.getElementById('eng-recog-result').innerHTML='<div style="color:var(--warning)">已启用 Whisper，但未填写 API Key，请在上方"语音识别设置"中填入</div>';
+        return;
+      }
+      if(!EnglishModule.lastBlob){
+        document.getElementById('eng-recog-result').innerHTML='<div style="color:var(--text-2)">录音为空，请重试</div>';
+        return;
+      }
+      document.getElementById('eng-recog-result').innerHTML='<div style="color:var(--primary)">🔄 正在调用 Whisper API 识别中…</div>';
+      try{
+        const transcript=await EnglishModule.callWhisper(EnglishModule.lastBlob);
+        EnglishModule.scoreResult(transcript);
+      }catch(err){
+        document.getElementById('eng-recog-result').innerHTML=`<div style="color:var(--danger)">Whisper 识别失败：${err.message||err}（请检查 API Key 和网络）</div>`;
+      }
+    }else{
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(!SR){
+        document.getElementById('eng-recog-result').innerHTML='<div style="color:var(--text-2)">当前浏览器不支持内置语音识别。建议在"语音识别设置"中填入 API Key 并勾选"优先使用 Whisper API"</div>';
+      }
+      // 内置 SR 已在 startRecord 中处理 onresult，这里无需重复
+    }
+  },
+  // ===== Whisper API 相关 =====
+  getApiKey(){return(localStorage.getItem('wb_openai_key')||'').trim();},
+  getApiBase(){return(localStorage.getItem('wb_openai_base')||'https://api.openai.com').trim().replace(/\/+$/,'');},
+  shouldUseWhisper(){
+    // 勾选了 Whisper，或者浏览器不支持内置 SR 且有 key
+    if(localStorage.getItem('wb_use_whisper')==='1')return true;
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    return !SR && !!EnglishModule.getApiKey();
+  },
+  canRecognize(){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    return !!(SR||EnglishModule.getApiKey());
+  },
+  getProviderLabel(){
+    if(EnglishModule.shouldUseWhisper())return'Whisper API';
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    return SR?'浏览器内置':'未启用';
+  },
+  async callWhisper(blob){
+    const key=EnglishModule.getApiKey();
+    const base=EnglishModule.getApiBase();
+    if(!key)throw new Error('未设置 API Key');
+    const fd=new FormData();
+    fd.append('file',blob,'recording.'+(EnglishModule.recMime||'webm').split('/')[1]);
+    fd.append('model','whisper-1');
+    fd.append('language','en');
+    fd.append('response_format','json');
+    const resp=await fetch(base+'/v1/audio/transcriptions',{
+      method:'POST',
+      headers:{'Authorization':'Bearer '+key},
+      body:fd
+    });
+    if(!resp.ok){
+      let msg='HTTP '+resp.status;
+      try{const j=await resp.json();if(j.error&&j.error.message)msg=j.error.message;}catch(e){}
+      throw new Error(msg);
+    }
+    const data=await resp.json();
+    return data.text||'';
+  },
+  saveApiKey(){
+    const v=document.getElementById('eng-apikey-input').value.trim();
+    if(!v){Utils.showToast('请输入 API Key');return;}
+    localStorage.setItem('wb_openai_key',v);
+    EnglishModule.refreshApiKeyUI();
+    EnglishModule.renderSpeakArea();
+    Utils.showToast('API Key 已保存');
+  },
+  clearApiKey(){
+    if(!confirm('确定清除已保存的 API Key 吗？'))return;
+    localStorage.removeItem('wb_openai_key');
+    localStorage.removeItem('wb_use_whisper');
+    document.getElementById('eng-apikey-input').value='';
+    document.getElementById('eng-use-whisper').checked=false;
+    EnglishModule.refreshApiKeyUI();
+    EnglishModule.renderSpeakArea();
+    Utils.showToast('已清除 API Key');
+  },
+  onProviderChange(){
+    const checked=document.getElementById('eng-use-whisper').checked;
+    localStorage.setItem('wb_use_whisper',checked?'1':'0');
+    EnglishModule.renderSpeakArea();
+  },
+  refreshApiKeyUI(){
+    const key=EnglishModule.getApiKey();
+    const status=document.getElementById('eng-apikey-status');
+    const toggle=document.getElementById('eng-apikey-toggle');
+    const cb=document.getElementById('eng-use-whisper');
+    if(key){
+      status.innerHTML='<span style="color:var(--success)">✓ 已保存 API Key（'+key.slice(0,7)+'...'+key.slice(-3)+'）</span>';
+      toggle.style.display='block';
+      if(cb)cb.checked=localStorage.getItem('wb_use_whisper')==='1'||!(window.SpeechRecognition||window.webkitSpeechRecognition);
+      document.getElementById('eng-apikey-input').value='';
+      document.getElementById('eng-apikey-input').placeholder='已保存，如需更换请重新粘贴';
+    }else{
+      status.innerHTML='<span style="color:var(--text-2)">未配置 API Key</span>';
+      toggle.style.display='none';
+      if(cb)cb.checked=false;
+    }
+  },
+  updateStreak(){
+    const today=Utils.todayStr();
+    const yest=new Date();yest.setDate(yest.getDate()-1);
+    const yStr=Utils.dateStr(yest);
+    if(EnglishModule.data.lastStudyDate===today)return;
+    if(EnglishModule.data.lastStudyDate===yStr)EnglishModule.data.streak++;
+    else if(EnglishModule.data.lastStudyDate!==today)EnglishModule.data.streak=1;
+    EnglishModule.data.lastStudyDate=today;
+    // currentDay 按已练习天数推进
+    const practicedDays=Object.keys(EnglishModule.data.practiced||{}).filter(d=>Object.keys(EnglishModule.data.practiced[d]).length>0).length;
+    EnglishModule.data.currentDay=Math.max(1,practicedDays+1);
+    EnglishModule.save();
+  }
+};
+
+/* ==================== 4. 饮料记录 ==================== */
+const DrinkModule = {
+  DRINK_TYPES:[
+    {key:'none',label:'今天没喝',icon:'💧',color:'#52c41a'},
+    {key:'coffee',label:'咖啡',icon:'☕',color:'#8B4513'},
+    {key:'milk_tea',label:'奶茶',icon:'🧋',color:'#D4A574'},
+    {key:'juice',label:'果汁',icon:'🧃',color:'#FF8C00'},
+    {key:'soda',label:'碳酸饮料',icon:'🥤',color:'#4169E1'},
+    {key:'tea',label:'茶',icon:'🍵',color:'#228B22'},
+    {key:'energy',label:'功能饮料',icon:'⚡',color:'#FF4500'},
+    {key:'other',label:'其他',icon:'🥤',color:'#888'}
+  ],
+  data:null,
+  selectedType:'none',
+  curDate:null,
+  chart:null,
+  init(){
+    DrinkModule.data=DB.get('wb_drink',{version:1,records:{}});
+    DrinkModule.curDate=Utils.todayStr();
+    DrinkModule.renderOptions();
+    DrinkModule.render();
+  },
+  save(){DB.set('wb_drink',DrinkModule.data);},
+  changeDate(delta){
+    const d=Utils.parseDate(DrinkModule.curDate);d.setDate(d.getDate()+delta);
+    const nd=Utils.dateStr(d);
+    if(nd>Utils.todayStr())return;
+    DrinkModule.curDate=nd;
+    DrinkModule.renderOptions();
+    DrinkModule.render();
+  },
+  pickDate(){
+    const today=Utils.todayStr();
+    UI.modal(`<div class="m-title">选择日期</div>
+      <div class="form-group"><input type="date" id="modal-date-val" max="${today}" value="${DrinkModule.curDate}"></div>
+      <div class="row">
+        <button class="btn btn-outline" onclick="UI.closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="DrinkModule.confirmDate()">确定</button>
+      </div>`);
+  },
+  confirmDate(){
+    const d=document.getElementById('modal-date-val').value;
+    if(!d){Utils.showToast('请选择日期');return;}
+    if(d>Utils.todayStr()){Utils.showToast('不能选择未来日期');return;}
+    DrinkModule.curDate=d;
+    UI.closeModal();
+    DrinkModule.renderOptions();
+    DrinkModule.render();
+  },
+  renderOptions(){
+    const cur=DrinkModule.data.records[DrinkModule.curDate];
+    DrinkModule.selectedType=cur?cur.type:'none';
+    const html=DrinkModule.DRINK_TYPES.map(t=>
+      `<div class="drink-btn ${DrinkModule.selectedType===t.key?'active':''}" data-key="${t.key}" onclick="DrinkModule.selectType('${t.key}')">${t.icon} ${t.label}</div>`
+    ).join('');
+    document.getElementById('drink-options').innerHTML=html;
+    DrinkModule.toggleDetail();
+    // 如果已有记录，回填表单
+    if(cur&&cur.type!=='none'){
+      if(document.getElementById('drink-brand'))document.getElementById('drink-brand').value=cur.brand||'';
+      if(document.getElementById('drink-name'))document.getElementById('drink-name').value=cur.name||'';
+      if(document.getElementById('drink-amount'))document.getElementById('drink-amount').value=cur.amount||'中杯';
+      if(document.getElementById('drink-note'))document.getElementById('drink-note').value=cur.note||'';
+    }else{
+      if(document.getElementById('drink-brand'))document.getElementById('drink-brand').value='';
+      if(document.getElementById('drink-name'))document.getElementById('drink-name').value='';
+      if(document.getElementById('drink-amount'))document.getElementById('drink-amount').value='中杯';
+      if(document.getElementById('drink-note'))document.getElementById('drink-note').value='';
+    }
+  },
+  selectType(key){
+    DrinkModule.selectedType=key;
+    document.querySelectorAll('#drink-options .drink-btn').forEach(b=>b.classList.toggle('active',b.dataset.key===key));
+    DrinkModule.toggleDetail();
+  },
+  toggleDetail(){
+    document.getElementById('drink-detail').style.display=DrinkModule.selectedType==='none'?'none':'block';
+  },
+  save(){
+    const date=DrinkModule.curDate;
+    const type=DrinkModule.selectedType;
+    if(type==='none'){
+      DrinkModule.data.records[date]={type:'none',brand:'',name:'',amount:'',note:'',updatedAt:new Date().toISOString()};
+    }else{
+      const brand=document.getElementById('drink-brand').value;
+      const name=document.getElementById('drink-name').value;
+      const amount=document.getElementById('drink-amount').value;
+      const note=document.getElementById('drink-note').value;
+      DrinkModule.data.records[date]={type,brand,name,amount,note,updatedAt:new Date().toISOString()};
+    }
+    DB.set('wb_drink',DrinkModule.data);DrinkModule.render();DrinkModule.renderMonthOverview();Utils.showToast('已保存 '+Utils.formatDateCN(date));
+  },
+  typeName(key){const t=DrinkModule.DRINK_TYPES.find(d=>d.key===key);return t?t.label:key;},
+  typeIcon(key){const t=DrinkModule.DRINK_TYPES.find(d=>d.key===key);return t?t.icon:'';},
+  render(){
+    // 日期标签
+    const today=Utils.todayStr();
+    const isToday=DrinkModule.curDate===today;
+    document.getElementById('drink-date-label').textContent=Utils.formatDateCN(DrinkModule.curDate)+' 周'+Utils.weekdayCN(DrinkModule.curDate);
+    document.getElementById('drink-today-hint').style.display=isToday?'block':'none';
+    // 本月统计
+    const now=new Date();const ym=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+    const monthDays=Object.keys(DrinkModule.data.records).filter(d=>d.startsWith(ym));
+    const drankDays=monthDays.filter(d=>DrinkModule.data.records[d].type!=='none');
+    const noneDays=monthDays.filter(d=>DrinkModule.data.records[d].type==='none');
+    document.getElementById('drink-month-total').textContent=drankDays.length;
+    const dayOfMonth=now.getDate();
+    document.getElementById('drink-month-rate').textContent=Math.round(drankDays.length/dayOfMonth*100)+'%';
+    document.getElementById('drink-month-none').textContent=noneDays.length;
+    // 最常喝
+    const typeCount={};
+    drankDays.forEach(d=>{const t=DrinkModule.data.records[d].type;typeCount[t]=(typeCount[t]||0)+1;});
+    const fav=Object.entries(typeCount).sort((a,b)=>b[1]-a[1])[0];
+    document.getElementById('drink-month-most').innerHTML=fav?`${DrinkModule.typeIcon(fav[0])}`:'-';
+    document.getElementById('drink-month-label').textContent=now.getFullYear()+'年'+(now.getMonth()+1)+'月';
+    // 历史
+    const dates=Object.keys(DrinkModule.data.records).sort().reverse();
+    const hist=document.getElementById('drink-history');
+    if(dates.length===0){hist.innerHTML='<div class="empty"><span class="empty-emoji">🥤</span>暂无记录</div>';return;}
+    hist.innerHTML=dates.slice(0,30).map(d=>{
+      const r=DrinkModule.data.records[d];
+      const isNone=r.type==='none';
+      const brandInfo=r.brand||r.name?`${r.brand||''}${r.brand&&r.name?' · ':''}${r.name||''}`:'';
+      return`<div class="list-item"><div class="li-main"><div class="li-title">${DrinkModule.typeIcon(r.type)} ${Utils.formatDateCN(d)} 周${Utils.weekdayCN(d)}</div><div class="li-sub">${isNone?'今天没喝饮料 ✅':`${DrinkModule.typeName(r.type)}${brandInfo?' · '+brandInfo:''}${r.amount?' · '+r.amount:''}${r.note?' · '+r.note:''}`}</div></div><div class="li-right"><span class="badge ${isNone?'badge-success':'badge-warning'}">${isNone?'未饮用':'已饮用'}</span></div></div>`;
+    }).join('');
+  },
+  renderMonthOverview(){
+    const now=new Date();
+    const year=now.getFullYear(),month=now.getMonth();
+    const ym=`${year}-${String(month+1).padStart(2,'0')}`;
+    document.getElementById('drink-cal-label').textContent=year+'年'+(month+1)+'月';
+    // 生成日历
+    const firstDay=new Date(year,month,1).getDay(); // 0=周日
+    const daysInMonth=new Date(year,month+1,0).getDate();
+    const today=Utils.todayStr();
+    const headers=['日','一','二','三','四','五','六'];
+    let html=headers.map(h=>`<div class="mc-header">${h}</div>`).join('');
+    // 空白格
+    for(let i=0;i<firstDay;i++)html+=`<div class="mc-day empty"></div>`;
+    for(let d=1;d<=daysInMonth;d++){
+      const ds=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const r=DrinkModule.data.records[ds];
+      const hasDrink=r&&r.type!=='none';
+      const isNone=r&&r.type==='none';
+      const isToday=ds===today;
+      const cls=['mc-day'];
+      if(hasDrink)cls.push('has-drink');
+      if(isToday)cls.push('today');
+      const icon=hasDrink?'🟡':isNone?'⚪':'';
+      html+=`<div class="${cls.join(' ')}">${d}${icon?'<span style="font-size:8px">'+icon+'</span>':''}</div>`;
+    }
+    document.getElementById('drink-calendar').innerHTML=html;
+    // 类型分布
+    const typeCount={};
+    Object.keys(DrinkModule.data.records).filter(d=>d.startsWith(ym)).forEach(d=>{
+      const r=DrinkModule.data.records[d];
+      if(r.type!=='none'){typeCount[r.type]=(typeCount[r.type]||0)+1;}
+    });
+    const total=Object.values(typeCount).reduce((a,b)=>a+b,0);
+    const breakdown=document.getElementById('drink-type-breakdown');
+    if(total===0){breakdown.innerHTML='<div class="empty">本月暂无饮用记录</div>';return;}
+    const sorted=Object.entries(typeCount).sort((a,b)=>b[1]-a[1]);
+    breakdown.innerHTML=sorted.map(([key,count])=>{
+      const t=DrinkModule.DRINK_TYPES.find(d=>d.key===key);
+      const pct=Math.round(count/total*100);
+      return`<div class="dtb-item"><div><span>${t?t.icon:''} ${t?t.label:key}</span> <span style="color:var(--text-2);font-size:12px">${count}次 · ${pct}%</span></div></div><div class="dtb-bar"><div class="dtb-bar-fill" style="width:${pct}%;background:${t?t.color:'#888'}"></div></div>`;
+    }).join('');
+  },
+  renderChart(){
+    const ctx=document.getElementById('drink-chart');if(!ctx)return;
+    const labels=[],data=[];
+    const today=new Date();
+    for(let i=6;i>=0;i--){
+      const d=new Date(today);d.setDate(d.getDate()-i);
+      const ds=Utils.dateStr(d);
+      labels.push(Utils.formatDateCN(ds));
+      const r=DrinkModule.data.records[ds];
+      data.push(r&&r.type!=='none'?1:0);
+    }
+    if(DrinkModule.chart)DrinkModule.chart.destroy();
+    if(typeof Chart==='undefined'){
+      const html=data.map((v,i)=>`<div style="display:inline-block;width:12%;text-align:center;vertical-align:bottom;margin:0 1%">
+        <div style="height:${v?100:5}%;background:${v?'var(--success)':'var(--border)'};border-radius:4px 4px 0 0;margin-bottom:4px;min-height:10px"></div>
+        <div style="font-size:9px;color:var(--text-2)">${labels[i].slice(0,2)}</div></div>`).join('');
+      ctx.parentNode.innerHTML=`<div style="height:200px;display:flex;align-items:flex-end">${html}</div>`;
+      return;
+    }
+    DrinkModule.chart=new Chart(ctx,{
+      type:'bar',
+      data:{labels,datasets:[{label:'是否饮用',data,backgroundColor:data.map(v=>v?'#52c41a':'#eee'),borderRadius:4}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+        scales:{y:{display:false,max:1},x:{ticks:{font:{size:10}}}}}
+    });
+  }
+};
+
+/* ==================== 5. 每日感受 ==================== */
+const FeelModule = {
+  MOODS:[
+    {key:'great',label:'😄 很好',color:'#52c41a'},
+    {key:'good',label:'🙂 不错',color:'#1890ff'},
+    {key:'ok',label:'😐 一般',color:'#faad14'},
+    {key:'bad',label:'😕 不好',color:'#fa8c16'},
+    {key:'terrible',label:'😣 很差',color:'#ff4d4f'}
+  ],
+  TAGS:['工作','学习','生活','健康','家人','朋友','运动','美食','旅行','思考','灵感','突破','放松','压力'],
+  data:null,
+  curDate:null,
+  selectedMood:null,
+  selectedTags:[],
+  init(){
+    FeelModule.data=DB.get('wb_feel',{version:1,records:{}});
+    FeelModule.curDate=Utils.todayStr();
+    FeelModule.renderMoodOptions();
+    FeelModule.renderTags();
+    FeelModule.render();
+  },
+  save(){DB.set('wb_feel',FeelModule.data);},
+  renderMoodOptions(){
+    document.getElementById('feel-mood-options').innerHTML=FeelModule.MOODS.map(m=>
+      `<div class="chip" data-key="${m.key}" style="border-color:${m.color};color:${m.color}" onclick="FeelModule.selectMood('${m.key}')">${m.label}</div>`
+    ).join('');
+  },
+  renderTags(){
+    document.getElementById('feel-tags').innerHTML=FeelModule.TAGS.map(t=>
+      `<span class="chip" data-key="${t}" onclick="FeelModule.toggleTag('${t}')">${t}</span>`
+    ).join('');
+  },
+  selectMood(key){
+    FeelModule.selectedMood=key;
+    document.querySelectorAll('#feel-mood-options .chip').forEach(c=>c.classList.toggle('active',c.dataset.key===key));
+  },
+  toggleTag(tag){
+    const i=FeelModule.selectedTags.indexOf(tag);
+    if(i>=0)FeelModule.selectedTags.splice(i,1);else FeelModule.selectedTags.push(tag);
+    document.querySelectorAll('#feel-tags .chip').forEach(c=>c.classList.toggle('active',FeelModule.selectedTags.includes(c.dataset.key)));
+  },
+  changeDate(delta){
+    const d=Utils.parseDate(FeelModule.curDate);d.setDate(d.getDate()+delta);
+    const nd=Utils.dateStr(d);
+    if(nd>Utils.todayStr())return;
+    FeelModule.curDate=nd;
+    FeelModule.render();
+  },
+  pickDate(){
+    const today=Utils.todayStr();
+    UI.modal(`<div class="m-title">选择日期</div>
+      <div class="form-group"><input type="date" id="modal-date-val" max="${today}" value="${FeelModule.curDate}"></div>
+      <div class="row">
+        <button class="btn btn-outline" onclick="UI.closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="FeelModule.confirmDate()">确定</button>
+      </div>`);
+  },
+  confirmDate(){
+    const d=document.getElementById('modal-date-val').value;
+    if(!d){Utils.showToast('请选择日期');return;}
+    if(d>Utils.todayStr()){Utils.showToast('不能选择未来日期');return;}
+    FeelModule.curDate=d;
+    UI.closeModal();
+    FeelModule.render();
+  },
+  render(){
+    const isToday=FeelModule.curDate===Utils.todayStr();
+    document.getElementById('feel-date').textContent=Utils.formatDateCN(FeelModule.curDate)+' 周'+Utils.weekdayCN(FeelModule.curDate);
+    document.getElementById('feel-today-hint').style.display=isToday?'block':'none';
+    const rec=FeelModule.data.records[FeelModule.curDate]||{};
+    FeelModule.selectedMood=rec.mood||null;
+    FeelModule.selectedTags=rec.tags?[...rec.tags]:[];
+    document.getElementById('feel-happy-1').value=(rec.happy&&rec.happy[0])||'';
+    document.getElementById('feel-happy-2').value=(rec.happy&&rec.happy[1])||'';
+    document.getElementById('feel-happy-3').value=(rec.happy&&rec.happy[2])||'';
+    document.getElementById('feel-content').value=rec.content||'';
+    document.getElementById('feel-harvest').value=rec.harvest||'';
+    document.querySelectorAll('#feel-mood-options .chip').forEach(c=>c.classList.toggle('active',c.dataset.key===FeelModule.selectedMood));
+    document.querySelectorAll('#feel-tags .chip').forEach(c=>c.classList.toggle('active',FeelModule.selectedTags.includes(c.dataset.key)));
+    // 历史
+    const dates=Object.keys(FeelModule.data.records).sort().reverse();
+    const hist=document.getElementById('feel-history');
+    if(dates.length===0){hist.innerHTML='<div class="empty">暂无记录</div>';return;}
+    hist.innerHTML=dates.filter(d=>{const r=FeelModule.data.records[d];return r.content||r.mood||(r.happy&&r.happy.join(''))||r.harvest;}).slice(0,30).map(d=>{
+      const r=FeelModule.data.records[d];
+      const mood=FeelModule.MOODS.find(m=>m.key===r.mood);
+      const happyCount=r.happy?r.happy.filter(h=>h).length:0;
+      let preview='';
+      if(r.content)preview=r.content.slice(0,30)+(r.content.length>30?'...':'');
+      else if(r.harvest)preview='🌱 '+r.harvest.slice(0,30)+'...';
+      else if(happyCount>0)preview='😊 '+happyCount+'件开心事';
+      else preview='(无文字)';
+      return`<div class="list-item" onclick="FeelModule.curDate='${d}';FeelModule.render()" style="cursor:pointer">
+        <div class="li-main"><div class="li-title">${mood?mood.label.split(' ')[0]:''} ${Utils.formatDateCN(d)} 周${Utils.weekdayCN(d)}</div><div class="li-sub">${preview}</div>${r.tags&&r.tags.length?`<div style="margin-top:4px">${r.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>`:''}</div>
+      </div>`;
+    }).join('');
+  },
+  save(){
+    const content=document.getElementById('feel-content').value.trim();
+    const harvest=document.getElementById('feel-harvest').value.trim();
+    const happy=[document.getElementById('feel-happy-1').value.trim(),document.getElementById('feel-happy-2').value.trim(),document.getElementById('feel-happy-3').value.trim()].filter(h=>h);
+    if(!FeelModule.selectedMood&&!content&&!harvest&&happy.length===0){Utils.showToast('请至少填写一项');return;}
+    FeelModule.data.records[FeelModule.curDate]={mood:FeelModule.selectedMood,happy,content,harvest,tags:[...FeelModule.selectedTags],updatedAt:new Date().toISOString()};
+    DB.set('wb_feel',FeelModule.data);FeelModule.render();Utils.showToast('已保存');
+  }
+};
+
+/* ==================== 设置模块（导出/导入） ==================== */
+const SettingsModule = {
+  open(){
+    const data=DB.exportAll();
+    const sizes={};
+    let total=0;
+    DB.KEYS.forEach(k=>{
+      const s=JSON.stringify(data[k]||{}).length;
+      sizes[k]=s;total+=s;
+    });
+    const moduleNames={wb_sleep:'睡眠',wb_news_cache:'新闻缓存',wb_english:'旅行英语',wb_drink:'饮料',wb_feel:'感受'};
+    let sizeList='';
+    DB.KEYS.forEach(k=>{
+      const cnt=data[k]&&data[k].records?Object.keys(data[k].records).length+' 条':'-';
+      sizeList+=`<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid var(--border)">
+        <span>${moduleNames[k]||k}</span>
+        <span style="color:var(--text-2)">${cnt} · ${(sizes[k]/1024).toFixed(1)}KB</span>
+      </div>`;
+    });
+    UI.modal(`
+      <div style="padding:20px;max-height:70vh;overflow-y:auto">
+        <div style="font-size:18px;font-weight:700;color:var(--primary-dark);margin-bottom:12px">⚙️ 设置</div>
+
+        <div style="margin-bottom:16px">
+          <div style="font-size:14px;font-weight:600;margin-bottom:8px">📊 数据概览</div>
+          <div style="background:var(--bg);border-radius:12px;padding:10px 12px">
+            ${sizeList}
+            <div style="display:flex;justify-content:space-between;padding:6px 0 0;font-size:12px;font-weight:600;color:var(--primary)">
+              <span>合计</span><span>${(total/1024).toFixed(1)}KB</span>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--text-2);margin-top:6px;line-height:1.4">
+            数据保存在本机浏览器 localStorage 中，换浏览器/设备/清除数据会丢失。建议定期导出备份。
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px">
+          <div style="font-size:14px;font-weight:600;margin-bottom:8px">💾 导出备份</div>
+          <button class="btn btn-primary" style="width:100%" onclick="SettingsModule.exportData()">
+            📥 下载备份文件 (JSON)
+          </button>
+          <div style="font-size:11px;color:var(--text-2);margin-top:6px">
+            导出全部数据为 JSON 文件，保存到你的设备。
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px">
+          <div style="font-size:14px;font-weight:600;margin-bottom:8px">📂 导入备份</div>
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <button class="btn btn-outline" style="flex:1" onclick="SettingsModule.importData('merge')">合并导入</button>
+            <button class="btn btn-outline" style="flex:1" onclick="SettingsModule.importData('overwrite')">覆盖导入</button>
+          </div>
+          <div style="font-size:11px;color:var(--text-2);line-height:1.5">
+            <b>合并导入</b>：同日期记录会被覆盖，不同日期保留。<br>
+            <b>覆盖导入</b>：用备份文件完全替换当前数据（慎用）。
+          </div>
+        </div>
+
+        <div style="margin-bottom:8px">
+          <div style="font-size:14px;font-weight:600;margin-bottom:8px">🗑️ 清空数据</div>
+          <button class="btn btn-outline" style="width:100%;color:var(--danger);border-color:var(--danger)" onclick="SettingsModule.clearData()">
+            清空所有数据
+          </button>
+        </div>
+
+        <div style="margin-top:16px;text-align:center">
+          <button class="btn btn-outline" onclick="UI.closeModal()">关闭</button>
+        </div>
+      </div>
+    `);
+  },
+  exportData(){
+    const data=DB.exportAll();
+    const json=JSON.stringify(data,null,2);
+    const blob=new Blob([json],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='workbuddy-backup-'+Utils.todayStr()+'.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    Utils.showToast('备份文件已下载');
+  },
+  importData(mode){
+    const input=document.createElement('input');
+    input.type='file';
+    input.accept='.json,application/json';
+    input.onchange=e=>{
+      const file=e.target.files[0];
+      if(!file)return;
+      const reader=new FileReader();
+      reader.onload=ev=>{
+        try{
+          const data=JSON.parse(ev.target.result);
+          const cnt=Object.keys(data).filter(k=>DB.KEYS.includes(k)).length;
+          if(cnt===0){Utils.showToast('文件格式不正确');return;}
+          if(mode==='overwrite'){
+            if(!confirm('覆盖导入将清除当前所有数据并用备份替换，确定吗？'))return;
+          }
+          const ok=DB.importAll(data,mode);
+          if(ok){
+            Utils.showToast('导入成功，正在刷新…');
+            setTimeout(()=>location.reload(),800);
+          }else{Utils.showToast('导入失败');}
+        }catch(err){Utils.showToast('文件解析失败：'+err.message);}
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  },
+  clearData(){
+    if(!confirm('确定清空所有数据吗？此操作不可恢复！\n\n建议先导出备份。'))return;
+    if(!confirm('再次确认：真的要清空全部数据吗？'))return;
+    DB.clearAll();
+    Utils.showToast('已清空，正在刷新…');
+    setTimeout(()=>location.reload(),800);
+  }
+};
+
+/* ==================== 初始化 ==================== */
+function init(){
+  document.getElementById('header-date').textContent=Utils.formatDateCN(Utils.todayStr());
+  SleepModule.init();
+  NewsModule.init();
+  EnglishModule.init();
+  DrinkModule.init();
+  FeelModule.init();
+  // 预加载语音（Chrome需要等voices加载完成）
+  if('speechSynthesis' in window){
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = function(){ window.speechSynthesis.getVoices(); };
+  }
+}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
