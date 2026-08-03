@@ -255,7 +255,8 @@ label{display:block;font-size:13px;color:var(--text-2);margin-bottom:6px;font-we
           <div class="d-arrow" onclick="DrinkModule.changeDate(1)">›</div>
         </div>
         <div id="drink-today-hint" style="font-size:11px;color:var(--primary);text-align:center;margin-bottom:8px;display:none">📌 这是今天</div>
-        <div style="font-size:13px;color:var(--text-2);margin-bottom:8px">这天是否喝了饮料？</div>
+        <div id="drink-today-list" style="margin-bottom:12px"></div>
+        <div style="font-size:13px;color:var(--text-2);margin-bottom:8px">添加一杯饮料：</div>
         <div id="drink-options" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"></div>
         <div id="drink-detail" style="display:none">
           <div class="form-group">
@@ -276,7 +277,10 @@ label{display:block;font-size:13px;color:var(--text-2);margin-bottom:6px;font-we
             <label>备注（可选）</label>
             <input type="text" id="drink-note" placeholder="如：下午犯困喝的">
           </div>
-          <button class="btn btn-primary btn-block" onclick="DrinkModule.save()">保存记录</button>
+          <div class="row">
+            <button class="btn btn-outline" onclick="DrinkModule.markNone()">今天没喝</button>
+            <button class="btn btn-primary" onclick="DrinkModule.save()">➕ 添加这杯</button>
+          </div>
         </div>
       </div>
       <div class="card">
@@ -676,24 +680,39 @@ const NewsModule = {
 /* ==================== 4. 饮料记录 ==================== */
 const DrinkModule = {
   DRINK_TYPES:[
-    {key:'none',label:'今天没喝',icon:'💧',color:'#52c41a'},
     {key:'coffee',label:'咖啡',icon:'☕',color:'#8B4513'},
     {key:'milk_tea',label:'奶茶',icon:'🧋',color:'#D4A574'},
     {key:'juice',label:'果汁',icon:'🧃',color:'#FF8C00'},
     {key:'soda',label:'碳酸饮料',icon:'🥤',color:'#4169E1'},
     {key:'tea',label:'茶',icon:'🍵',color:'#228B22'},
     {key:'energy',label:'功能饮料',icon:'⚡',color:'#FF4500'},
+    {key:'water',label:'水/其他',icon:'💧',color:'#52c41a'},
     {key:'other',label:'其他',icon:'🥤',color:'#888'}
   ],
   data:null,
-  selectedType:'none',
+  selectedType:'',
   curDate:null,
   chart:null,
   init(){
-    DrinkModule.data=DB.get('wb_drink',{version:1,records:{}});
+    DrinkModule.data=DB.get('wb_drink',{version:2,records:{}});
+    DrinkModule.migrateV1();
     DrinkModule.curDate=Utils.todayStr();
+    DrinkModule.selectedType='';
     DrinkModule.renderOptions();
+    DrinkModule.renderTodayList();
     DrinkModule.render();
+  },
+  migrateV1(){
+    let changed=false;
+    Object.keys(DrinkModule.data.records).forEach(d=>{
+      const r=DrinkModule.data.records[d];
+      if(Array.isArray(r))return;
+      if(r&&typeof r==='object'&&r.type){
+        DrinkModule.data.records[d]=r.type==='none'?[]:[r];
+        changed=true;
+      }
+    });
+    if(changed){DrinkModule.data.version=2;DB.set('wb_drink',DrinkModule.data);}
   },
   save(){DB.set('wb_drink',DrinkModule.data);},
   changeDate(delta){
@@ -701,7 +720,9 @@ const DrinkModule = {
     const nd=Utils.dateStr(d);
     if(nd>Utils.todayStr())return;
     DrinkModule.curDate=nd;
+    DrinkModule.selectedType='';
     DrinkModule.renderOptions();
+    DrinkModule.renderTodayList();
     DrinkModule.render();
   },
   pickDate(){
@@ -719,29 +740,26 @@ const DrinkModule = {
     if(d>Utils.todayStr()){Utils.showToast('不能选择未来日期');return;}
     DrinkModule.curDate=d;
     UI.closeModal();
+    DrinkModule.selectedType='';
     DrinkModule.renderOptions();
+    DrinkModule.renderTodayList();
     DrinkModule.render();
   },
+  resetForm(){
+    DrinkModule.selectedType='';
+    document.querySelectorAll('#drink-options .drink-btn').forEach(b=>b.classList.remove('active'));
+    DrinkModule.toggleDetail();
+    if(document.getElementById('drink-brand'))document.getElementById('drink-brand').value='';
+    if(document.getElementById('drink-name'))document.getElementById('drink-name').value='';
+    if(document.getElementById('drink-amount'))document.getElementById('drink-amount').value='中杯';
+    if(document.getElementById('drink-note'))document.getElementById('drink-note').value='';
+  },
   renderOptions(){
-    const cur=DrinkModule.data.records[DrinkModule.curDate];
-    DrinkModule.selectedType=cur?cur.type:'none';
     const html=DrinkModule.DRINK_TYPES.map(t=>
       `<div class="drink-btn ${DrinkModule.selectedType===t.key?'active':''}" data-key="${t.key}" onclick="DrinkModule.selectType('${t.key}')">${t.icon} ${t.label}</div>`
     ).join('');
     document.getElementById('drink-options').innerHTML=html;
     DrinkModule.toggleDetail();
-    // 如果已有记录，回填表单
-    if(cur&&cur.type!=='none'){
-      if(document.getElementById('drink-brand'))document.getElementById('drink-brand').value=cur.brand||'';
-      if(document.getElementById('drink-name'))document.getElementById('drink-name').value=cur.name||'';
-      if(document.getElementById('drink-amount'))document.getElementById('drink-amount').value=cur.amount||'中杯';
-      if(document.getElementById('drink-note'))document.getElementById('drink-note').value=cur.note||'';
-    }else{
-      if(document.getElementById('drink-brand'))document.getElementById('drink-brand').value='';
-      if(document.getElementById('drink-name'))document.getElementById('drink-name').value='';
-      if(document.getElementById('drink-amount'))document.getElementById('drink-amount').value='中杯';
-      if(document.getElementById('drink-note'))document.getElementById('drink-note').value='';
-    }
   },
   selectType(key){
     DrinkModule.selectedType=key;
@@ -749,54 +767,105 @@ const DrinkModule = {
     DrinkModule.toggleDetail();
   },
   toggleDetail(){
-    document.getElementById('drink-detail').style.display=DrinkModule.selectedType==='none'?'none':'block';
+    document.getElementById('drink-detail').style.display=DrinkModule.selectedType?'block':'none';
   },
   save(){
     const date=DrinkModule.curDate;
     const type=DrinkModule.selectedType;
-    if(type==='none'){
-      DrinkModule.data.records[date]={type:'none',brand:'',name:'',amount:'',note:'',updatedAt:new Date().toISOString()};
-    }else{
-      const brand=document.getElementById('drink-brand').value;
-      const name=document.getElementById('drink-name').value;
-      const amount=document.getElementById('drink-amount').value;
-      const note=document.getElementById('drink-note').value;
-      DrinkModule.data.records[date]={type,brand,name,amount,note,updatedAt:new Date().toISOString()};
+    if(!type){Utils.showToast('请先选择饮料类型');return;}
+    const brand=document.getElementById('drink-brand').value.trim();
+    const name=document.getElementById('drink-name').value.trim();
+    const amount=document.getElementById('drink-amount').value;
+    const note=document.getElementById('drink-note').value.trim();
+    const item={type,brand,name,amount,note,updatedAt:new Date().toISOString()};
+    if(!DrinkModule.data.records[date])DrinkModule.data.records[date]=[];
+    DrinkModule.data.records[date].push(item);
+    DB.set('wb_drink',DrinkModule.data);
+    DrinkModule.resetForm();
+    DrinkModule.renderTodayList();
+    DrinkModule.render();
+    DrinkModule.renderMonthOverview();
+    Utils.showToast('已添加 '+DrinkModule.typeIcon(type)+' '+DrinkModule.typeName(type));
+  },
+  markNone(){
+    const date=DrinkModule.curDate;
+    if(DrinkModule.data.records[date]&&DrinkModule.data.records[date].length>0){
+      if(!confirm('当天已有饮料记录，确定标记为「今天没喝」吗？这将清空当天的饮料记录。'))return;
     }
-    DB.set('wb_drink',DrinkModule.data);DrinkModule.render();DrinkModule.renderMonthOverview();Utils.showToast('已保存 '+Utils.formatDateCN(date));
+    DrinkModule.data.records[date]=[];
+    DB.set('wb_drink',DrinkModule.data);
+    DrinkModule.resetForm();
+    DrinkModule.renderTodayList();
+    DrinkModule.render();
+    DrinkModule.renderMonthOverview();
+    Utils.showToast('已标记 '+Utils.formatDateCN(date)+' 没喝饮料');
+  },
+  deleteDrink(idx){
+    const date=DrinkModule.curDate;
+    if(!DrinkModule.data.records[date])return;
+    if(!confirm('删除这杯饮料记录？'))return;
+    DrinkModule.data.records[date].splice(idx,1);
+    if(DrinkModule.data.records[date].length===0)delete DrinkModule.data.records[date];
+    DB.set('wb_drink',DrinkModule.data);
+    DrinkModule.renderTodayList();
+    DrinkModule.render();
+    DrinkModule.renderMonthOverview();
+    Utils.showToast('已删除');
+  },
+  renderTodayList(){
+    const box=document.getElementById('drink-today-list');
+    const list=DrinkModule.data.records[DrinkModule.curDate];
+    if(!list||list.length===0){box.innerHTML='';return;}
+    box.innerHTML=`<div style="background:var(--bg);border-radius:12px;padding:10px 12px">
+      <div style="font-size:12px;color:var(--text-2);margin-bottom:6px">今日已记录 ${list.length} 杯</div>
+      ${list.map((r,i)=>{
+        const brandInfo=r.brand||r.name?`${r.brand||''}${r.brand&&r.name?' · ':''}${r.name||''}`:'';
+        return`<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:${i<list.length-1?'1px solid var(--border)':'none'}">
+          <div style="flex:1">
+            <span style="font-size:16px">${DrinkModule.typeIcon(r.type)}</span>
+            <span style="font-size:13px;font-weight:600;margin-left:4px">${DrinkModule.typeName(r.type)}</span>
+            ${brandInfo?`<span style="font-size:12px;color:var(--text-2);margin-left:6px">${brandInfo}</span>`:''}
+            ${r.amount?`<span style="font-size:11px;color:var(--text-2);margin-left:6px">${r.amount}</span>`:''}
+            ${r.note?`<span style="font-size:11px;color:var(--text-2);margin-left:6px">📝${r.note}</span>`:''}
+          </div>
+          <button class="btn btn-sm btn-outline" style="color:var(--danger);border-color:var(--danger);padding:2px 8px;font-size:11px" onclick="DrinkModule.deleteDrink(${i})">删除</button>
+        </div>`;
+      }).join('')}
+    </div>`;
   },
   typeName(key){const t=DrinkModule.DRINK_TYPES.find(d=>d.key===key);return t?t.label:key;},
   typeIcon(key){const t=DrinkModule.DRINK_TYPES.find(d=>d.key===key);return t?t.icon:'';},
+  dayList(date){const r=DrinkModule.data.records[date];return Array.isArray(r)?r:[];},
   render(){
-    // 日期标签
     const today=Utils.todayStr();
     const isToday=DrinkModule.curDate===today;
     document.getElementById('drink-date-label').textContent=Utils.formatDateCN(DrinkModule.curDate)+' 周'+Utils.weekdayCN(DrinkModule.curDate);
     document.getElementById('drink-today-hint').style.display=isToday?'block':'none';
-    // 本月统计
     const now=new Date();const ym=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-    const monthDays=Object.keys(DrinkModule.data.records).filter(d=>d.startsWith(ym));
-    const drankDays=monthDays.filter(d=>DrinkModule.data.records[d].type!=='none');
-    const noneDays=monthDays.filter(d=>DrinkModule.data.records[d].type==='none');
+    const monthDates=Object.keys(DrinkModule.data.records).filter(d=>d.startsWith(ym));
+    const drankDays=monthDates.filter(d=>DrinkModule.dayList(d).length>0);
+    const noneDays=monthDates.filter(d=>DrinkModule.data.records[d]&&DrinkModule.dayList(d).length===0);
     document.getElementById('drink-month-total').textContent=drankDays.length;
     const dayOfMonth=now.getDate();
     document.getElementById('drink-month-rate').textContent=Math.round(drankDays.length/dayOfMonth*100)+'%';
     document.getElementById('drink-month-none').textContent=noneDays.length;
-    // 最常喝
     const typeCount={};
-    drankDays.forEach(d=>{const t=DrinkModule.data.records[d].type;typeCount[t]=(typeCount[t]||0)+1;});
+    drankDays.forEach(d=>DrinkModule.dayList(d).forEach(r=>{typeCount[r.type]=(typeCount[r.type]||0)+1;}));
     const fav=Object.entries(typeCount).sort((a,b)=>b[1]-a[1])[0];
     document.getElementById('drink-month-most').innerHTML=fav?`${DrinkModule.typeIcon(fav[0])}`:'-';
     document.getElementById('drink-month-label').textContent=now.getFullYear()+'年'+(now.getMonth()+1)+'月';
-    // 历史
     const dates=Object.keys(DrinkModule.data.records).sort().reverse();
     const hist=document.getElementById('drink-history');
     if(dates.length===0){hist.innerHTML='<div class="empty"><span class="empty-emoji">🥤</span>暂无记录</div>';return;}
     hist.innerHTML=dates.slice(0,30).map(d=>{
-      const r=DrinkModule.data.records[d];
-      const isNone=r.type==='none';
-      const brandInfo=r.brand||r.name?`${r.brand||''}${r.brand&&r.name?' · ':''}${r.name||''}`:'';
-      return`<div class="list-item"><div class="li-main"><div class="li-title">${DrinkModule.typeIcon(r.type)} ${Utils.formatDateCN(d)} 周${Utils.weekdayCN(d)}</div><div class="li-sub">${isNone?'今天没喝饮料 ✅':`${DrinkModule.typeName(r.type)}${brandInfo?' · '+brandInfo:''}${r.amount?' · '+r.amount:''}${r.note?' · '+r.note:''}`}</div></div><div class="li-right"><span class="badge ${isNone?'badge-success':'badge-warning'}">${isNone?'未饮用':'已饮用'}</span></div></div>`;
+      const list=DrinkModule.dayList(d);
+      const isNone=DrinkModule.data.records[d]&&list.length===0;
+      const summary=isNone?'今天没喝饮料 ✅':list.map(r=>`${DrinkModule.typeIcon(r.type)}${DrinkModule.typeName(r.type)}`).join(' · ');
+      const detail=!isNone&&list.length>0?list.map(r=>{
+        const bi=r.brand||r.name?`${r.brand||''}${r.brand&&r.name?' · ':''}${r.name||''}`:'';
+        return `${DrinkModule.typeIcon(r.type)} ${DrinkModule.typeName(r.type)}${bi?' · '+bi:''}${r.amount?' · '+r.amount:''}${r.note?' · '+r.note:''}`;
+      }).join('<br>      '):'';
+      return`<div class="list-item"><div class="li-main"><div class="li-title">${Utils.formatDateCN(d)} 周${Utils.weekdayCN(d)}${!isNone?` <span class="badge badge-warning" style="font-size:10px">${list.length}杯</span>`:''}</div><div class="li-sub">${summary}${detail?'<br>      '+detail:''}</div></div><div class="li-right"><span class="badge ${isNone?'badge-success':'badge-warning'}">${isNone?'未饮用':'已饮用'}</span></div></div>`;
     }).join('');
   },
   renderMonthOverview(){
@@ -804,32 +873,28 @@ const DrinkModule = {
     const year=now.getFullYear(),month=now.getMonth();
     const ym=`${year}-${String(month+1).padStart(2,'0')}`;
     document.getElementById('drink-cal-label').textContent=year+'年'+(month+1)+'月';
-    // 生成日历
-    const firstDay=new Date(year,month,1).getDay(); // 0=周日
+    const firstDay=new Date(year,month,1).getDay();
     const daysInMonth=new Date(year,month+1,0).getDate();
     const today=Utils.todayStr();
     const headers=['日','一','二','三','四','五','六'];
     let html=headers.map(h=>`<div class="mc-header">${h}</div>`).join('');
-    // 空白格
     for(let i=0;i<firstDay;i++)html+=`<div class="mc-day empty"></div>`;
     for(let d=1;d<=daysInMonth;d++){
       const ds=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-      const r=DrinkModule.data.records[ds];
-      const hasDrink=r&&r.type!=='none';
-      const isNone=r&&r.type==='none';
+      const list=DrinkModule.dayList(ds);
+      const hasDrink=list.length>0;
+      const isNone=DrinkModule.data.records[ds]&&list.length===0;
       const isToday=ds===today;
       const cls=['mc-day'];
       if(hasDrink)cls.push('has-drink');
       if(isToday)cls.push('today');
-      const icon=hasDrink?'🟡':isNone?'⚪':'';
+      const icon=hasDrink?(list.length>1?'🟡'.repeat(Math.min(list.length,3)):'🟡'):isNone?'⚪':'';
       html+=`<div class="${cls.join(' ')}">${d}${icon?'<span style="font-size:8px">'+icon+'</span>':''}</div>`;
     }
     document.getElementById('drink-calendar').innerHTML=html;
-    // 类型分布
     const typeCount={};
     Object.keys(DrinkModule.data.records).filter(d=>d.startsWith(ym)).forEach(d=>{
-      const r=DrinkModule.data.records[d];
-      if(r.type!=='none'){typeCount[r.type]=(typeCount[r.type]||0)+1;}
+      DrinkModule.dayList(d).forEach(r=>{typeCount[r.type]=(typeCount[r.type]||0)+1;});
     });
     const total=Object.values(typeCount).reduce((a,b)=>a+b,0);
     const breakdown=document.getElementById('drink-type-breakdown');
@@ -838,7 +903,7 @@ const DrinkModule = {
     breakdown.innerHTML=sorted.map(([key,count])=>{
       const t=DrinkModule.DRINK_TYPES.find(d=>d.key===key);
       const pct=Math.round(count/total*100);
-      return`<div class="dtb-item"><div><span>${t?t.icon:''} ${t?t.label:key}</span> <span style="color:var(--text-2);font-size:12px">${count}次 · ${pct}%</span></div></div><div class="dtb-bar"><div class="dtb-bar-fill" style="width:${pct}%;background:${t?t.color:'#888'}"></div></div>`;
+      return`<div class="dtb-item"><div><span>${t?t.icon:''} ${t?t.label:key}</span> <span style="color:var(--text-2);font-size:12px">${count}杯 · ${pct}%</span></div></div><div class="dtb-bar"><div class="dtb-bar-fill" style="width:${pct}%;background:${t?t.color:'#888'}"></div></div>`;
     }).join('');
   },
   renderChart(){
@@ -849,23 +914,18 @@ const DrinkModule = {
       const d=new Date(today);d.setDate(d.getDate()-i);
       const ds=Utils.dateStr(d);
       labels.push(Utils.formatDateCN(ds));
-      const r=DrinkModule.data.records[ds];
-      data.push(r&&r.type!=='none'?1:0);
+      data.push(DrinkModule.dayList(ds).length);
     }
     if(DrinkModule.chart)DrinkModule.chart.destroy();
     if(typeof Chart==='undefined'){
+      const maxVal=Math.max(...data,1);
       const html=data.map((v,i)=>`<div style="display:inline-block;width:12%;text-align:center;vertical-align:bottom;margin:0 1%">
-        <div style="height:${v?100:5}%;background:${v?'var(--success)':'var(--border)'};border-radius:4px 4px 0 0;margin-bottom:4px;min-height:10px"></div>
+        <div style="height:${v?Math.max(15,v/maxVal*100):5}%;background:${v?'var(--success)':'var(--border)'};border-radius:4px 4px 0 0;margin-bottom:4px;min-height:10px"></div>
         <div style="font-size:9px;color:var(--text-2)">${labels[i].slice(0,2)}</div></div>`).join('');
       ctx.parentNode.innerHTML=`<div style="height:200px;display:flex;align-items:flex-end">${html}</div>`;
       return;
     }
-    DrinkModule.chart=new Chart(ctx,{
-      type:'bar',
-      data:{labels,datasets:[{label:'是否饮用',data,backgroundColor:data.map(v=>v?'#52c41a':'#eee'),borderRadius:4}]},
-      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
-        scales:{y:{display:false,max:1},x:{ticks:{font:{size:10}}}}}
-    });
+    DrinkModule.chart=new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:'饮料杯数',data,backgroundColor:'#FF7BA9',borderRadius:6}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1,font:{size:10}},callback:v=>v+'杯'},x:{ticks:{font:{size:10}}}}}});
   }
 };
 
