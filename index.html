@@ -190,6 +190,9 @@ label{display:block;font-size:13px;color:var(--text-2);margin-bottom:6px;font-we
     <div class="nav-item" data-tab="thesis" onclick="Router.switch('thesis')">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>论文
     </div>
+    <div class="nav-item" data-tab="english" onclick="Router.switch('english')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93C7.05 19.44 4 16.08 4 12c0-.61.08-1.21.21-1.78L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41C17.93 5.78 20 8.65 20 12c0 2.08-.81 3.98-2.1 5.39z"/></svg>英语
+    </div>
     <div class="nav-spacer"></div>
     <div class="nav-item nav-settings" onclick="SettingsModule.open()">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>设置
@@ -388,6 +391,43 @@ label{display:block;font-size:13px;color:var(--text-2);margin-bottom:6px;font-we
         <button class="btn btn-outline btn-block" style="margin-top:12px" onclick="ThesisModule.addTask()">➕ 添加任务</button>
       </div>
     </section>
+
+    <!-- 7. 英语学习 -->
+    <section class="tab-section" id="tab-english">
+      <div class="card">
+        <div class="card-title">📖 学习进度</div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="s-val" id="eng-studied">0</div><div class="s-label">已学话题</div></div>
+          <div class="stat-box green"><div class="s-val" id="eng-total">10</div><div class="s-label">总话题数</div></div>
+          <div class="stat-box orange"><div class="s-val" id="eng-streak">0</div><div class="s-label">连续天数</div></div>
+        </div>
+        <div class="progress-bar"><div class="pb-fill" id="eng-progress-bar" style="width:0%"></div></div>
+      </div>
+      <div id="eng-overview">
+        <div class="card">
+          <div class="card-title">🗺️ 话题总览</div>
+          <div style="font-size:12px;color:var(--text-2);margin-bottom:12px">选择一个话题开始学习，每个话题包含多个实用句子</div>
+          <div id="eng-topics" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px"></div>
+        </div>
+      </div>
+      <div id="eng-study-area" style="display:none">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <button class="btn btn-sm btn-outline" onclick="EnglishModule.backToOverview()">‹ 返回总览</button>
+            <span id="eng-topic-title" style="font-size:15px;font-weight:700;color:var(--primary-dark)"></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <div class="progress-bar" style="flex:1"><div class="pb-fill" id="eng-topic-progress" style="width:0%"></div></div>
+            <span id="eng-topic-count" style="font-size:12px;color:var(--text-2)"></span>
+          </div>
+          <div id="eng-sentence-area"></div>
+          <div class="row" style="margin-top:16px">
+            <button class="btn btn-sm btn-outline" onclick="EnglishModule.prevSentence()" id="eng-prev-btn">‹ 上一句</button>
+            <button class="btn btn-sm btn-primary" onclick="EnglishModule.nextSentence()" id="eng-next-btn">下一句 ›</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
   </div><!-- /main-area -->
 </div>
@@ -483,8 +523,8 @@ const UI = {
 
 /* ==================== 路由 ==================== */
 const Router = {
-  titles:{sleep:'每日睡眠',news:'每日新闻',drink:'饮料记录',feel:'每日感受',thesis:'论文进度'},
-  emojis:{sleep:'🌙',news:'📰',drink:'🥤',feel:'💭',thesis:'📚'},
+  titles:{sleep:'每日睡眠',news:'每日新闻',drink:'饮料记录',feel:'每日感受',thesis:'论文进度',english:'英语学习'},
+  emojis:{sleep:'🌙',news:'📰',drink:'🥤',feel:'💭',thesis:'📚',english:'📖'},
   current:'sleep',
   switch(tab){
     if(!Router.titles[tab])return;
@@ -499,6 +539,7 @@ const Router = {
     if(tab==='drink'){DrinkModule.renderChart();DrinkModule.renderMonthOverview();}
     if(tab==='feel'){FeelModule.render();FeelModule.renderMonthOverview();}
     if(tab==='thesis')ThesisModule.render();
+    if(tab==='english')EnglishModule.render();
   }
 };
 
@@ -1246,6 +1287,310 @@ const ThesisModule = {
   }
 };
 
+/* ==================== 7. 英语学习 ==================== */
+const EnglishModule = {
+  TOPICS:[
+    {key:'airport',icon:'✈️',title:'机场值机与海关',sentences:[
+      {zh:'我想办理值机手续，我的航班号是CA123。',en:['I\'d like to check in. My flight number is CA123.','I need to check in for flight CA123.','Could you help me check in? My flight is CA123.']},
+      {zh:'请问登机口在哪里？',en:['Where is the boarding gate?','Could you tell me how to get to the gate?','Which way is the departure gate?']},
+      {zh:'我有托运行李，请问限重多少？',en:['I have luggage to check. What\'s the weight limit?','How much baggage can I check in?','What\'s the allowed weight for checked baggage?']},
+      {zh:'请问这架航班几点起飞？',en:['What time does this flight depart?','When does the flight take off?','Could you tell me the departure time?']},
+      {zh:'我的行李超重了吗？需要付额外费用吗？',en:['Is my luggage overweight? Do I need to pay extra?','Does my baggage exceed the limit? Is there an extra charge?','Will I be charged for excess baggage?']},
+      {zh:'请问能给我一个靠窗的座位吗？',en:['Could I have a window seat, please?','I\'d prefer a window seat if possible.','Can I get a seat by the window?']},
+      {zh:'我来这里旅游，计划停留两周。',en:['I\'m here for tourism. I plan to stay for two weeks.','I\'m visiting as a tourist for two weeks.','My purpose of visit is tourism, staying for two weeks.']},
+      {zh:'请问在哪里取托运行李？',en:['Where can I pick up my checked luggage?','Where is the baggage claim area?','How do I get to baggage claim?']}
+    ]},
+    {key:'hotel',icon:'🏨',title:'酒店入住与退房',sentences:[
+      {zh:'我预订了一间房，姓名是张三。',en:['I have a reservation under Zhang San.','I booked a room. The name is Zhang San.','I\'m checking in. The reservation is under Zhang San.']},
+      {zh:'请问入住和退房时间分别是几点？',en:['What time are check-in and check-out?','When can I check in and when do I need to check out?','Could you tell me the check-in and check-out times?']},
+      {zh:'房间里有免费WiFi吗？密码是什么？',en:['Is there free WiFi in the room? What\'s the password?','Does the room have complimentary WiFi? What\'s the password?','How do I connect to the WiFi? Is there a password?']},
+      {zh:'请问早餐几点开始供应？',en:['What time does breakfast start?','When is breakfast served?','What are the breakfast hours?']},
+      {zh:'我想要一间安静的高层房间。',en:['I\'d like a quiet room on a higher floor.','Could I get a quiet room on an upper floor?','I prefer a high-floor room away from the noise.']},
+      {zh:'请问可以延迟退房吗？',en:['Is it possible to have a late check-out?','Can I check out later than the standard time?','Could I extend my check-out time?']},
+      {zh:'房间的空调/热水器好像坏了。',en:['The AC/water heater in my room seems to be broken.','I think the air conditioning/water heater isn\'t working.','There might be an issue with the AC/water heater in my room.']},
+      {zh:'我要退房，请帮我准备账单。',en:['I\'d like to check out. Could you prepare my bill?','I\'m checking out. Can I get the final bill?','I\'m ready to check out. Please prepare my invoice.']}
+    ]},
+    {key:'restaurant',icon:'🍽️',title:'餐厅点餐',sentences:[
+      {zh:'请给我看一下菜单。',en:['Could I see the menu, please?','May I have a menu?','Could you bring us the menu?']},
+      {zh:'请问有什么推荐的菜吗？',en:['What do you recommend?','Do you have any recommendations?','What\'s your specialty?']},
+      {zh:'我对花生过敏，不能吃坚果。',en:['I\'m allergic to peanuts. I can\'t eat nuts.','I have a peanut allergy. No nuts, please.','I\'m allergic to nuts. Could you make sure there are no nuts?']},
+      {zh:'请给我一杯水，要常温的。',en:['Could I have a glass of water at room temperature?','I\'d like some water, not too cold, please.','Can I get a glass of water? Room temperature, please.']},
+      {zh:'我要一份牛排，七分熟。',en:['I\'d like a steak, well done, please.','I\'ll have the steak cooked well done.','Can I get the steak well done?']},
+      {zh:'请问可以打包吗？',en:['Could I get this to go?','Can I have a doggy bag, please?','I\'d like to take the rest to go.']},
+      {zh:'请买单，可以刷卡吗？',en:['Check, please. Do you take cards?','Could I have the bill? Can I pay by card?','May I have the check? Do you accept credit cards?']},
+      {zh:'这道菜太咸了，能换一份吗？',en:['This dish is too salty. Could I get a replacement?','This is too salty. Can you make a new one?','I\'m sorry, but this is too salty. Could you remake it?']}
+    ]},
+    {key:'transport',icon:'🚌',title:'问路与交通',sentences:[
+      {zh:'请问去火车站怎么走？',en:['How do I get to the train station?','Could you tell me the way to the train station?','Which way is the train station?']},
+      {zh:'离这里最近的地铁站在哪里？',en:['Where is the nearest subway station?','How do I find the closest metro station?','Is there a subway station nearby?']},
+      {zh:'到机场大概需要多长时间？',en:['How long does it take to get to the airport?','How far is the airport from here?','What\'s the estimated travel time to the airport?']},
+      {zh:'请带我去这个地址。',en:['Please take me to this address.','Could you drive me to this address?','I need to go to this address, please.']},
+      {zh:'请问这班车到博物馆吗？',en:['Does this bus go to the museum?','Is this the right bus for the museum?','Will this bus take me to the museum?']},
+      {zh:'单程票多少钱？',en:['How much is a one-way ticket?','What\'s the fare for a single ticket?','How much does a single journey cost?']},
+      {zh:'请问在哪里可以打车？',en:['Where can I catch a taxi?','Where\'s the best place to get a cab?','Is there a taxi stand nearby?']},
+      {zh:'我迷路了，能帮我看看地图吗？',en:['I\'m lost. Could you help me look at the map?','I think I\'m lost. Can you help me find my way?','I\'ve lost my way. Could you check this map with me?']}
+    ]},
+    {key:'shopping',icon:'🛍️',title:'购物与退税',sentences:[
+      {zh:'这个多少钱？可以便宜一点吗？',en:['How much is this? Can you give me a discount?','What\'s the price? Could you lower it a bit?','How much does this cost? Is there any discount?']},
+      {zh:'请问有其他颜色吗？',en:['Do you have this in other colors?','Does this come in different colors?','Are there other color options?']},
+      {zh:'我可以试穿吗？试衣间在哪里？',en:['Can I try this on? Where\'s the fitting room?','May I try it on? Where is the fitting room?','I\'d like to try this. Where can I find the fitting room?']},
+      {zh:'这个可以退税吗？',en:['Can I get a tax refund on this?','Is this eligible for tax-free?','Can I claim a tax refund for this item?']},
+      {zh:'我要小一号的。',en:['I need a smaller size.','Do you have this in a smaller size?','Could I get one size smaller?']},
+      {zh:'你们接受支付宝或微信支付吗？',en:['Do you accept Alipay or WeChat Pay?','Can I pay with Alipay or WeChat?','Do you take mobile payments like Alipay?']},
+      {zh:'请帮我包起来，我要送人。',en:['Could you gift-wrap this for me?','Please wrap it up. It\'s a gift.','I\'d like this gift-wrapped, please.']},
+      {zh:'这个有保修吗？保修期多久？',en:['Does this come with a warranty? How long?','Is there a warranty for this? What\'s the coverage period?','How long is the warranty on this item?']}
+    ]},
+    {key:'medical',icon:'🏥',title:'看病就医',sentences:[
+      {zh:'我不太舒服，想看医生。',en:['I\'m not feeling well. I\'d like to see a doctor.','I feel sick. I need to see a doctor.','I\'m unwell and need medical attention.']},
+      {zh:'我头疼发烧，已经两天了。',en:['I\'ve had a headache and fever for two days.','I\'ve been having headaches and a fever for two days now.','My head hurts and I\'ve been running a fever for two days.']},
+      {zh:'我对青霉素过敏。',en:['I\'m allergic to penicillin.','I have a penicillin allergy.','Penicillin causes an allergic reaction for me.']},
+      {zh:'请给我开一些感冒药。',en:['Could you prescribe some cold medicine?','I need some medicine for my cold.','Can you give me something for my cold?']},
+      {zh:'这个药怎么吃？一天几次？',en:['How should I take this medicine? How many times a day?','What\'s the dosage for this? How often should I take it?','How do I take this medication? How many times per day?']},
+      {zh:'请问最近的药店在哪里？',en:['Where is the nearest pharmacy?','Is there a drugstore nearby?','How do I find the closest pharmacy?']},
+      {zh:'我需要买创可贴和消毒液。',en:['I need band-aids and disinfectant.','I\'d like to buy some bandages and antiseptic.','Can I get band-aids and rubbing alcohol?']},
+      {zh:'我买了旅行保险，可以报销吗？',en:['I have travel insurance. Can I get reimbursed?','Does my travel insurance cover this?','Can I claim this on my travel insurance?']}
+    ]},
+    {key:'banking',icon:'🏦',title:'银行换汇',sentences:[
+      {zh:'我想把人民币换成美元。',en:['I\'d like to exchange RMB for US dollars.','I want to convert my RMB to USD.','Could you exchange RMB to dollars for me?']},
+      {zh:'今天的汇率是多少？',en:['What\'s the exchange rate today?','What\'s today\'s rate for USD?','Could you tell me the current exchange rate?']},
+      {zh:'请问手续费是多少？',en:['What\'s the service charge?','How much is the handling fee?','Is there a commission fee?']},
+      {zh:'我想取一些现金。',en:['I\'d like to withdraw some cash.','I need to take out some money.','Can I make a cash withdrawal?']},
+      {zh:'附近有ATM吗？',en:['Is there an ATM nearby?','Where\'s the nearest ATM?','Can you tell me where to find an ATM?']},
+      {zh:'我的卡被吞了，该怎么办？',en:['My card was swallowed by the ATM. What should I do?','The ATM kept my card. What do I do?','The machine ate my card. Can you help?']},
+      {zh:'我想汇款到中国。',en:['I\'d like to send money to China.','I need to make a transfer to China.','Can I wire money to a Chinese bank account?']},
+      {zh:'最大面额的纸币是多少？',en:['What\'s the largest denomination bill?','What\'s the biggest note you have?','What\'s the maximum bill denomination?']}
+    ]},
+    {key:'social',icon:'💬',title:'社交寒暄',sentences:[
+      {zh:'你好，很高兴认识你！',en:['Hello, nice to meet you!','Hi, it\'s a pleasure to meet you.','Hello! Great to meet you.']},
+      {zh:'你来自哪里？我来自中国。',en:['Where are you from? I\'m from China.','Where do you come from? I\'m Chinese.','I\'m from China. How about you?']},
+      {zh:'今天天气真好，不是吗？',en:['It\'s a beautiful day, isn\'t it?','Lovely weather today, right?','The weather is great today, don\'t you think?']},
+      {zh:'你的英文说得很好！',en:['You speak excellent English!','Your English is really good!','You speak English very well!']},
+      {zh:'能再说一遍吗？我没听清楚。',en:['Could you say that again? I didn\'t catch it.','Sorry, I didn\'t hear that. Could you repeat?','I didn\'t quite catch that. Can you say it again?']},
+      {zh:'你会说中文吗？',en:['Do you speak Chinese?','Can you speak Mandarin?','Do you know any Chinese?']},
+      {zh:'我们可以交换联系方式吗？',en:['Could we exchange contact info?','Can we swap phone numbers or social media?','Would you like to connect? Here\'s my contact.']},
+      {zh:'和你聊天很开心，希望再见！',en:['It was great talking with you. Hope to see you again!','I enjoyed our chat. Let\'s keep in touch!','Nice talking to you! Hope we meet again.']}
+    ]},
+    {key:'emergency',icon:'🚨',title:'紧急情况',sentences:[
+      {zh:'请帮帮我，我需要帮助！',en:['Please help me! I need assistance!','I need help, please!','Can someone help me, please?']},
+      {zh:'请帮我叫救护车！',en:['Please call an ambulance!','I need an ambulance right away!','Could you call 911/120 for me?']},
+      {zh:'我的护照丢了。',en:['I lost my passport.','My passport is missing.','I can\'t find my passport.']},
+      {zh:'请帮我报警。',en:['Please call the police.','I need to report this to the police.','Could you help me contact the police?']},
+      {zh:'我的钱包被偷了。',en:['My wallet was stolen.','Someone stole my wallet.','I\'ve been robbed of my wallet.']},
+      {zh:'中国大使馆的电话是多少？',en:['What\'s the number for the Chinese embassy?','Do you know the Chinese embassy\'s phone number?','How can I contact the Chinese embassy?']},
+      {zh:'我需要翻译帮助。',en:['I need a translator.','Could I get some translation help?','Is there an interpreter available?']},
+      {zh:'这里最近的医院在哪里？',en:['Where is the nearest hospital?','How do I get to the closest hospital?','Is there a hospital nearby?']}
+    ]},
+    {key:'sightseeing',icon:'🏛️',title:'观光游览',sentences:[
+      {zh:'请问门票多少钱？有学生票吗？',en:['How much is the ticket? Do you have student rates?','What\'s the admission fee? Is there a student discount?','How much does it cost to get in? Any student discount?']},
+      {zh:'这里可以拍照吗？',en:['Is photography allowed here?','Can I take photos here?','Is it okay to take pictures?']},
+      {zh:'请问有中文导览吗？',en:['Do you have audio guides in Chinese?','Is there a Chinese-language tour?','Are there Chinese guided tours available?']},
+      {zh:'开放时间是什么时候？',en:['What are the opening hours?','When is it open?','What time does it open and close?']},
+      {zh:'这个景点附近还有什么值得看的？',en:['What else is worth seeing nearby?','Are there other attractions close by?','What do you recommend visiting around here?']},
+      {zh:'请问洗手间在哪里？',en:['Where is the restroom?','Could you tell me where the bathroom is?','Is there a toilet nearby?']},
+      {zh:'我想请人帮我拍张照。',en:['Could you take a photo of me, please?','Would you mind taking my picture?','Can you help me take a photo?']},
+      {zh:'这个地方有什么历史故事？',en:['What\'s the history behind this place?','Could you tell me about the history here?','Is there a story behind this site?']}
+    ]}
+  ],
+  data:null,
+  curTopic:null,
+  curSentenceIdx:0,
+  recorder:null,
+  recChunks:[],
+  recMime:'audio/webm',
+  isRecording:false,
+  init(){
+    EnglishModule.data=DB.get('wb_english',{version:3,studiedTopics:[],lastStudyDate:null,records:{}});
+    // 兼容旧数据
+    if(EnglishModule.data.practiced&&!EnglishModule.data.records){
+      EnglishModule.data={version:3,studiedTopics:[],lastStudyDate:null,records:{}};
+      DB.set('wb_english',EnglishModule.data);
+    }
+    if(!EnglishModule.data.studiedTopics)EnglishModule.data.studiedTopics=[];
+    if(!EnglishModule.data.records)EnglishModule.data.records={};
+    EnglishModule.render();
+  },
+  save(){DB.set('wb_english',EnglishModule.data);},
+  render(){
+    const total=EnglishModule.TOPICS.length;
+    const studied=EnglishModule.data.studiedTopics.length;
+    document.getElementById('eng-studied').textContent=studied;
+    document.getElementById('eng-total').textContent=total;
+    document.getElementById('eng-streak').textContent=EnglishModule.calcStreak();
+    document.getElementById('eng-progress-bar').style.width=(studied/total*100)+'%';
+    if(EnglishModule.curTopic){
+      EnglishModule.renderStudyArea();
+    }else{
+      EnglishModule.renderOverview();
+    }
+  },
+  renderOverview(){
+    document.getElementById('eng-overview').style.display='block';
+    document.getElementById('eng-study-area').style.display='none';
+    const html=EnglishModule.TOPICS.map(t=>{
+      const isStudied=EnglishModule.data.studiedTopics.includes(t.key);
+      return`<div class="drink-btn ${isStudied?'active':''}" style="flex-direction:column;padding:14px 8px;height:auto;justify-content:center;gap:4px;width:100%" onclick="EnglishModule.enterTopic('${t.key}')">
+        <div style="font-size:24px">${t.icon}</div>
+        <div style="font-size:12px;font-weight:600">${t.title}</div>
+        <div style="font-size:10px;opacity:.8">${t.sentences.length}句 ${isStudied?'✓':'未学'}</div>
+      </div>`;
+    }).join('');
+    document.getElementById('eng-topics').innerHTML=html;
+  },
+  enterTopic(key){
+    EnglishModule.curTopic=key;
+    EnglishModule.curSentenceIdx=0;
+    document.getElementById('eng-overview').style.display='none';
+    document.getElementById('eng-study-area').style.display='block';
+    EnglishModule.renderStudyArea();
+  },
+  backToOverview(){
+    EnglishModule.curTopic=null;
+    EnglishModule.stopRecord();
+    EnglishModule.render();
+  },
+  renderStudyArea(){
+    const topic=EnglishModule.TOPICS.find(t=>t.key===EnglishModule.curTopic);
+    if(!topic){EnglishModule.backToOverview();return;}
+    const idx=EnglishModule.curSentenceIdx;
+    const total=topic.sentences.length;
+    document.getElementById('eng-topic-title').textContent=topic.icon+' '+topic.title;
+    document.getElementById('eng-topic-count').textContent=`${idx+1}/${total}`;
+    document.getElementById('eng-topic-progress').style.width=((idx+1)/total*100)+'%';
+    document.getElementById('eng-prev-btn').style.opacity=idx>0?'1':'0.4';
+    document.getElementById('eng-next-btn').textContent=idx<total-1?'下一句 ›':'完成 ✓';
+    const s=topic.sentences[idx];
+    document.getElementById('eng-sentence-area').innerHTML=`
+      <div class="word-card" style="text-align:left;margin-bottom:12px">
+        <div style="font-size:11px;color:var(--text-2);margin-bottom:6px">🇨🇳 中文（先自己想想怎么用英文说）</div>
+        <div style="font-size:18px;font-weight:700;color:var(--primary-dark);line-height:1.6;margin-bottom:12px">${s.zh}</div>
+        <div class="row" style="gap:8px">
+          <button class="btn btn-primary" onclick="EnglishModule.toggleRecord()" id="eng-rec-btn">🎤 录音跟读</button>
+          <button class="btn btn-outline" onclick="EnglishModule.toggleAnswers()" id="eng-ans-btn">🔍 查看地道表达</button>
+        </div>
+        <div id="eng-audio-box" style="margin-top:10px;display:none">
+          <audio id="eng-audio" controls style="width:100%"></audio>
+        </div>
+      </div>
+      <div id="eng-answers" style="display:none">
+        <div style="font-size:11px;color:var(--text-2);margin-bottom:8px">🇬🇧 地道英文表达（点🔊逐条朗读对比）</div>
+        ${s.en.map((e,i)=>`
+          <div style="background:var(--bg);border-radius:12px;padding:12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <div style="flex:1">
+              <div style="font-size:10px;color:var(--text-2);margin-bottom:2px">${i===0?'最常用':i===1?'地道表达':'正式/变体'}</div>
+              <div style="font-size:14px;font-weight:600;color:var(--primary-dark);line-height:1.5">${e}</div>
+            </div>
+            <button class="btn btn-sm btn-outline" onclick="EnglishModule.speak(${i})" style="flex-shrink:0">🔊</button>
+          </div>
+        `).join('')}
+      </div>`;
+  },
+  toggleAnswers(){
+    const box=document.getElementById('eng-answers');
+    const btn=document.getElementById('eng-ans-btn');
+    if(box.style.display==='none'){
+      box.style.display='block';
+      btn.textContent='🙈 收起表达';
+    }else{
+      box.style.display='none';
+      btn.textContent='🔍 查看地道表达';
+    }
+  },
+  speak(idx){
+    const topic=EnglishModule.TOPICS.find(t=>t.key===EnglishModule.curTopic);
+    if(!topic)return;
+    const text=topic.sentences[EnglishModule.curSentenceIdx].en[idx];
+    if(!('speechSynthesis'in window)){Utils.showToast('浏览器不支持语音');return;}
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='en-US';u.rate=0.85;
+    const vs=window.speechSynthesis.getVoices();
+    const ev=vs.find(v=>v.lang.startsWith('en'));
+    if(ev)u.voice=ev;
+    window.speechSynthesis.speak(u);
+  },
+  async toggleRecord(){
+    if(EnglishModule.isRecording){EnglishModule.stopRecord();}
+    else{await EnglishModule.startRecord();}
+  },
+  async startRecord(){
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      let mime='audio/webm';
+      if(!MediaRecorder.isTypeSupported(mime)){
+        for(const m of['audio/mp4','audio/mpeg','audio/ogg','audio/aac']){
+          if(MediaRecorder.isTypeSupported(m)){mime=m;break;}
+        }
+      }
+      EnglishModule.recMime=mime;
+      EnglishModule.recorder=new MediaRecorder(stream);
+      EnglishModule.recChunks=[];
+      EnglishModule.recorder.ondataavailable=e=>{if(e.data.size>0)EnglishModule.recChunks.push(e.data);};
+      EnglishModule.recorder.onstop=()=>{
+        const blob=new Blob(EnglishModule.recChunks,{type:EnglishModule.recMime});
+        const url=URL.createObjectURL(blob);
+        const audio=document.getElementById('eng-audio');
+        if(audio){audio.src=url;document.getElementById('eng-audio-box').style.display='block';}
+        if(EnglishModule.recorder&&EnglishModule.recorder.stream)EnglishModule.recorder.stream.getTracks().forEach(t=>t.stop());
+      };
+      EnglishModule.recorder.start();
+      EnglishModule.isRecording=true;
+      const btn=document.getElementById('eng-rec-btn');
+      btn.textContent='⏹ 停止录音';btn.classList.remove('btn-primary');btn.classList.add('btn-danger');
+    }catch(e){Utils.showToast('无法访问麦克风，请检查权限');}
+  },
+  stopRecord(){
+    if(EnglishModule.recorder&&EnglishModule.recorder.state==='recording')EnglishModule.recorder.stop();
+    EnglishModule.isRecording=false;
+    const btn=document.getElementById('eng-rec-btn');
+    if(btn){btn.textContent='🎤 重新录音';btn.classList.remove('btn-danger');btn.classList.add('btn-primary');}
+  },
+  prevSentence(){
+    if(EnglishModule.curSentenceIdx>0){
+      EnglishModule.curSentenceIdx--;
+      EnglishModule.stopRecord();
+      EnglishModule.renderStudyArea();
+    }
+  },
+  nextSentence(){
+    const topic=EnglishModule.TOPICS.find(t=>t.key===EnglishModule.curTopic);
+    if(!topic)return;
+    EnglishModule.stopRecord();
+    if(EnglishModule.curSentenceIdx<topic.sentences.length-1){
+      EnglishModule.curSentenceIdx++;
+      EnglishModule.renderStudyArea();
+    }else{
+      // 完成
+      if(!EnglishModule.data.studiedTopics.includes(EnglishModule.curTopic)){
+        EnglishModule.data.studiedTopics.push(EnglishModule.curTopic);
+      }
+      EnglishModule.data.lastStudyDate=Utils.todayStr();
+      if(!EnglishModule.data.records[Utils.todayStr()])EnglishModule.data.records[Utils.todayStr()]=[];
+      EnglishModule.data.records[Utils.todayStr()].push({topic:EnglishModule.curTopic,at:new Date().toISOString()});
+      EnglishModule.save();
+      Utils.showToast('🎉 '+topic.title+' 学习完成！');
+      EnglishModule.backToOverview();
+    }
+  },
+  calcStreak(){
+    if(!EnglishModule.data.lastStudyDate)return 0;
+    // 简单计算：如果最后学习日期是今天或昨天，统计连续天数
+    const dates=Object.keys(EnglishModule.data.records).sort().reverse();
+    if(dates.length===0)return 0;
+    let streak=0;
+    let cur=new Date();
+    for(;;){
+      const ds=Utils.dateStr(cur);
+      if(EnglishModule.data.records[ds]&&EnglishModule.data.records[ds].length>0){
+        streak++;
+        cur.setDate(cur.getDate()-1);
+      }else{
+        break;
+      }
+    }
+    return streak;
+  }
+};
+
 /* ==================== 设置模块（导出/导入） ==================== */
 const SettingsModule = {
   open(){
@@ -1256,7 +1601,7 @@ const SettingsModule = {
       const s=JSON.stringify(data[k]||{}).length;
       sizes[k]=s;total+=s;
     });
-    const moduleNames={wb_sleep:'睡眠',wb_news_cache:'新闻缓存',wb_english:'旅行英语',wb_drink:'饮料',wb_feel:'感受',wb_thesis:'论文'};
+    const moduleNames={wb_sleep:'睡眠',wb_news_cache:'新闻缓存',wb_english:'英语学习',wb_drink:'饮料',wb_feel:'感受',wb_thesis:'论文'};
     let sizeList='';
     DB.KEYS.forEach(k=>{
       const cnt=data[k]&&data[k].records?Object.keys(data[k].records).length+' 条':'-';
@@ -1375,6 +1720,7 @@ function init(){
   DrinkModule.init();
   FeelModule.init();
   ThesisModule.init();
+  EnglishModule.init();
   // 预加载语音（Chrome需要等voices加载完成）
   if('speechSynthesis' in window){
     window.speechSynthesis.getVoices();
