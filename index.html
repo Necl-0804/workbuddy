@@ -187,6 +187,9 @@ label{display:block;font-size:13px;color:var(--text-2);margin-bottom:6px;font-we
     <div class="nav-item" data-tab="feel" onclick="Router.switch('feel')">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>感受
     </div>
+    <div class="nav-item" data-tab="thesis" onclick="Router.switch('thesis')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>论文
+    </div>
     <div class="nav-spacer"></div>
     <div class="nav-item nav-settings" onclick="SettingsModule.open()">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>设置
@@ -358,8 +361,31 @@ label{display:block;font-size:13px;color:var(--text-2);margin-bottom:6px;font-we
         <button class="btn btn-primary btn-block" onclick="FeelModule.save()">保存</button>
       </div>
       <div class="card">
+        <div class="card-title">📅 心情月历 <span class="sub" id="feel-cal-label"></span></div>
+        <div class="month-calendar" id="feel-calendar"></div>
+        <div style="margin-top:8px;font-size:11px;color:var(--text-2);display:flex;gap:8px;flex-wrap:wrap">
+          <span>😄很好</span><span>🙂不错</span><span>😐一般</span><span>😕不好</span><span>😣很差</span><span>⚪未记录</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📊 本月心情统计</div>
+        <div id="feel-mood-stats"></div>
+      </div>
+      <div class="card">
         <div class="card-title">历史记录</div>
         <div id="feel-history"></div>
+      </div>
+    </section>
+
+    <!-- 6. 论文进度 -->
+    <section class="tab-section" id="tab-thesis">
+      <div class="card">
+        <div class="card-title">📚 论文进度跟踪</div>
+        <div style="font-size:12px;color:var(--text-2);margin-bottom:12px;line-height:1.5">
+          管理你的毕业论文和小论文进度，添加任务阶段，勾选完成情况。
+        </div>
+        <div id="thesis-tasks"></div>
+        <button class="btn btn-outline btn-block" style="margin-top:12px" onclick="ThesisModule.addTask()">➕ 添加任务</button>
       </div>
     </section>
   </main>
@@ -376,6 +402,7 @@ label{display:block;font-size:13px;color:var(--text-2);margin-bottom:6px;font-we
 <script>
 /* ==================== 工具层 ==================== */
 const Utils = {
+  uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);},
   todayStr(){
     const d=new Date();
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -411,7 +438,7 @@ const Utils = {
 
 /* ==================== 数据层 ==================== */
 const DB = {
-  KEYS:['wb_sleep','wb_news_cache','wb_english','wb_drink','wb_feel'],
+  KEYS:['wb_sleep','wb_news_cache','wb_english','wb_drink','wb_feel','wb_thesis'],
   get(key,def){try{const v=localStorage.getItem(key);return v?JSON.parse(v):def;}catch(e){return def;}},
   set(key,val){try{localStorage.setItem(key,JSON.stringify(val));}catch(e){Utils.showToast('存储失败：可能空间不足');}},
   remove(key){localStorage.removeItem(key);},
@@ -456,8 +483,8 @@ const UI = {
 
 /* ==================== 路由 ==================== */
 const Router = {
-  titles:{sleep:'每日睡眠',news:'每日新闻',drink:'饮料记录',feel:'每日感受'},
-  emojis:{sleep:'🌙',news:'📰',drink:'🥤',feel:'💭'},
+  titles:{sleep:'每日睡眠',news:'每日新闻',drink:'饮料记录',feel:'每日感受',thesis:'论文进度'},
+  emojis:{sleep:'🌙',news:'📰',drink:'🥤',feel:'💭',thesis:'📚'},
   current:'sleep',
   switch(tab){
     if(!Router.titles[tab])return;
@@ -470,7 +497,8 @@ const Router = {
     if(tab==='sleep')SleepModule.renderChart();
     if(tab==='news')NewsModule.load();
     if(tab==='drink'){DrinkModule.renderChart();DrinkModule.renderMonthOverview();}
-    if(tab==='feel')FeelModule.render();
+    if(tab==='feel'){FeelModule.render();FeelModule.renderMonthOverview();}
+    if(tab==='thesis')ThesisModule.render();
   }
 };
 
@@ -949,6 +977,7 @@ const FeelModule = {
     FeelModule.renderMoodOptions();
     FeelModule.renderTags();
     FeelModule.render();
+    FeelModule.renderMonthOverview();
   },
   save(){DB.set('wb_feel',FeelModule.data);},
   renderMoodOptions(){
@@ -1032,7 +1061,188 @@ const FeelModule = {
     const happy=[document.getElementById('feel-happy-1').value.trim(),document.getElementById('feel-happy-2').value.trim(),document.getElementById('feel-happy-3').value.trim()].filter(h=>h);
     if(!FeelModule.selectedMood&&!content&&!harvest&&happy.length===0){Utils.showToast('请至少填写一项');return;}
     FeelModule.data.records[FeelModule.curDate]={mood:FeelModule.selectedMood,happy,content,harvest,tags:[...FeelModule.selectedTags],updatedAt:new Date().toISOString()};
-    DB.set('wb_feel',FeelModule.data);FeelModule.render();Utils.showToast('已保存');
+    DB.set('wb_feel',FeelModule.data);FeelModule.render();FeelModule.renderMonthOverview();Utils.showToast('已保存');
+  },
+  renderMonthOverview(){
+    const now=new Date();
+    const year=now.getFullYear(),month=now.getMonth();
+    const ym=`${year}-${String(month+1).padStart(2,'0')}`;
+    document.getElementById('feel-cal-label').textContent=year+'年'+(month+1)+'月';
+    // 月历
+    const firstDay=new Date(year,month,1).getDay();
+    const daysInMonth=new Date(year,month+1,0).getDate();
+    const today=Utils.todayStr();
+    const headers=['日','一','二','三','四','五','六'];
+    let html=headers.map(h=>`<div class="mc-header">${h}</div>`).join('');
+    for(let i=0;i<firstDay;i++)html+=`<div class="mc-day empty"></div>`;
+    for(let d=1;d<=daysInMonth;d++){
+      const ds=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const rec=FeelModule.data.records[ds];
+      const mood=rec&&rec.mood?FeelModule.MOODS.find(m=>m.key===rec.mood):null;
+      const isToday=ds===today;
+      const cls=['mc-day'];
+      if(isToday)cls.push('today');
+      const emoji=mood?mood.label.split(' ')[0]:'';
+      html+=`<div class="${cls.join(' ')}">${d}${emoji?`<span style="font-size:10px">${emoji}</span>`:''}</div>`;
+    }
+    document.getElementById('feel-calendar').innerHTML=html;
+    // 统计
+    const moodCount={};
+    let totalDays=0;
+    Object.keys(FeelModule.data.records).filter(d=>d.startsWith(ym)).forEach(d=>{
+      const r=FeelModule.data.records[d];
+      if(r.mood){moodCount[r.mood]=(moodCount[r.mood]||0)+1;totalDays++;}
+    });
+    const statsBox=document.getElementById('feel-mood-stats');
+    if(totalDays===0){statsBox.innerHTML='<div class="empty">本月暂无心情记录</div>';return;}
+    statsBox.innerHTML=FeelModule.MOODS.map(m=>{
+      const cnt=moodCount[m.key]||0;
+      const pct=totalDays>0?Math.round(cnt/totalDays*100):0;
+      return`<div class="dtb-item"><div><span>${m.label}</span> <span style="color:var(--text-2);font-size:12px">${cnt}天 · ${pct}%</span></div></div><div class="dtb-bar"><div class="dtb-bar-fill" style="width:${pct}%;background:${m.color}"></div></div>`;
+    }).join('')+'<div style="margin-top:8px;font-size:12px;color:var(--text-2)">共记录 '+totalDays+' 天</div>';
+  }
+};
+
+/* ==================== 6. 论文进度 ==================== */
+const ThesisModule = {
+  DEFAULT_STAGES:['选题','开题报告','文献综述','研究方法','数据收集','分析结果','初稿','修改','终稿','答辩'],
+  data:null,
+  init(){
+    ThesisModule.data=DB.get('wb_thesis',{version:1,tasks:[]});
+    // 首次使用：初始化两个默认任务
+    if(!ThesisModule.data.tasks||ThesisModule.data.tasks.length===0){
+      ThesisModule.data.tasks=[
+        {id:Utils.uid(),title:'毕业论文',stages:ThesisModule.DEFAULT_STAGES.map((s,i)=>({name:s,done:i<2}))},
+        {id:Utils.uid(),title:'小论文',stages:ThesisModule.DEFAULT_STAGES.slice(0,7).map((s,i)=>({name:s,done:i<1}))}
+      ];
+      DB.set('wb_thesis',ThesisModule.data);
+    }
+    ThesisModule.render();
+  },
+  save(){DB.set('wb_thesis',ThesisModule.data);},
+  render(){
+    const box=document.getElementById('thesis-tasks');
+    if(!ThesisModule.data.tasks||ThesisModule.data.tasks.length===0){
+      box.innerHTML='<div class="empty">暂无任务，点击下方添加</div>';
+      return;
+    }
+    box.innerHTML=ThesisModule.data.tasks.map((task,ti)=>{
+      const total=task.stages.length;
+      const done=task.stages.filter(s=>s.done).length;
+      const pct=Math.round(done/total*100);
+      return`<div style="background:var(--bg);border-radius:14px;padding:14px;margin-bottom:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div style="font-size:15px;font-weight:700;color:var(--primary-dark)">📄 ${task.title}</div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm btn-outline" onclick="ThesisModule.renameTask(${ti})">✏️</button>
+            <button class="btn btn-sm btn-outline" style="color:var(--danger);border-color:var(--danger)" onclick="ThesisModule.deleteTask(${ti})">🗑️</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <div class="progress-bar" style="flex:1"><div class="pb-fill" style="width:${pct}%"></div></div>
+          <span style="font-size:13px;font-weight:600;color:var(--primary)">${done}/${total}</span>
+          <span style="font-size:12px;color:var(--text-2)">${pct}%</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          ${task.stages.map((s,si)=>{
+            const cls=s.done?'tag':'tag';
+            const style=s.done?`background:var(--success);color:#fff`:`background:#fff;color:var(--text-2);border:1px solid var(--border)`;
+            return`<span class="${cls}" style="${style};cursor:pointer;padding:6px 12px;font-size:12px;border-radius:20px" onclick="ThesisModule.toggleStage(${ti},${si})">${s.done?'✅':'⬜'} ${s.name}</span>`;
+          }).join('')}
+        </div>
+        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-outline" onclick="ThesisModule.addStage(${ti})">➕ 阶段</button>
+          <button class="btn btn-sm btn-outline" onclick="ThesisModule.editStages(${ti})">✏️ 编辑阶段</button>
+        </div>
+      </div>`;
+    }).join('');
+  },
+  toggleStage(ti,si){
+    ThesisModule.data.tasks[ti].stages[si].done=!ThesisModule.data.tasks[ti].stages[si].done;
+    ThesisModule.save();
+    ThesisModule.render();
+    const t=ThesisModule.data.tasks[ti];
+    const done=t.stages.filter(s=>s.done).length;
+    if(done===t.stages.length)Utils.showToast('🎉 '+t.title+' 全部完成！');
+  },
+  addTask(){
+    UI.modal(`<div class="m-title">添加论文任务</div>
+      <div class="form-group"><label>任务名称</label><input type="text" id="modal-task-name" placeholder="如：毕业论文、期刊投稿..." style="font-size:16px"></div>
+      <div class="form-group"><label>预设阶段（逗号分隔，留空用默认）</label><input type="text" id="modal-task-stages" placeholder="选题,开题,初稿,终稿..."></div>
+      <button class="btn btn-primary btn-block" onclick="ThesisModule.confirmAddTask()">添加</button>`);
+  },
+  confirmAddTask(){
+    const name=document.getElementById('modal-task-name').value.trim();
+    if(!name){Utils.showToast('请输入任务名称');return;}
+    const stagesStr=document.getElementById('modal-task-stages').value.trim();
+    const stages=stagesStr?stagesStr.split(/[,，]/).map(s=>s.trim()).filter(s=>s).map(s=>({name:s,done:false})):ThesisModule.DEFAULT_STAGES.map(s=>({name:s,done:false}));
+    ThesisModule.data.tasks.push({id:Utils.uid(),title:name,stages});
+    ThesisModule.save();
+    UI.closeModal();
+    ThesisModule.render();
+    Utils.showToast('已添加 '+name);
+  },
+  renameTask(ti){
+    const old=ThesisModule.data.tasks[ti].title;
+    UI.modal(`<div class="m-title">重命名任务</div>
+      <div class="form-group"><input type="text" id="modal-rename-val" value="${old}" style="font-size:16px"></div>
+      <button class="btn btn-primary btn-block" onclick="ThesisModule.confirmRename(${ti})">保存</button>`);
+  },
+  confirmRename(ti){
+    const v=document.getElementById('modal-rename-val').value.trim();
+    if(!v){Utils.showToast('名称不能为空');return;}
+    ThesisModule.data.tasks[ti].title=v;
+    ThesisModule.save();UI.closeModal();ThesisModule.render();
+  },
+  deleteTask(ti){
+    if(!confirm('删除任务「'+ThesisModule.data.tasks[ti].title+'」？'))return;
+    ThesisModule.data.tasks.splice(ti,1);
+    ThesisModule.save();ThesisModule.render();
+    Utils.showToast('已删除');
+  },
+  addStage(ti){
+    UI.modal(`<div class="m-title">添加阶段</div>
+      <div class="form-group"><label>阶段名称</label><input type="text" id="modal-stage-name" placeholder="如：查重、格式排版..." style="font-size:16px"></div>
+      <button class="btn btn-primary btn-block" onclick="ThesisModule.confirmAddStage(${ti})">添加</button>`);
+  },
+  confirmAddStage(ti){
+    const v=document.getElementById('modal-stage-name').value.trim();
+    if(!v){Utils.showToast('请输入阶段名称');return;}
+    ThesisModule.data.tasks[ti].stages.push({name:v,done:false});
+    ThesisModule.save();UI.closeModal();ThesisModule.render();
+  },
+  editStages(ti){
+    const task=ThesisModule.data.tasks[ti];
+    const stagesHtml=task.stages.map((s,si)=>`<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+      <input type="text" value="${s.name}" data-si="${si}" class="es-input" style="flex:1;padding:6px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px">
+      <button class="btn btn-sm btn-outline" style="color:var(--danger);border-color:var(--danger);padding:4px 8px" onclick="this.parentNode.remove()">✕</button>
+    </div>`).join('');
+    UI.modal(`<div class="m-title">编辑阶段 — ${task.title}</div>
+      <div id="es-list" style="margin-bottom:12px">${stagesHtml}</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline" onclick="ThesisModule.addStageRow()">➕ 新阶段</button>
+        <button class="btn btn-primary" onclick="ThesisModule.saveStages(${ti})">保存</button>
+      </div>`);
+  },
+  addStageRow(){
+    const div=document.createElement('div');
+    div.style.cssText='display:flex;align-items:center;gap:6px;margin-bottom:6px';
+    div.innerHTML=`<input type="text" placeholder="阶段名称" class="es-input" style="flex:1;padding:6px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px"><button class="btn btn-sm btn-outline" style="color:var(--danger);border-color:var(--danger);padding:4px 8px" onclick="this.parentNode.remove()">✕</button>`;
+    document.getElementById('es-list').appendChild(div);
+  },
+  saveStages(ti){
+    const inputs=document.querySelectorAll('.es-input');
+    const oldStages=ThesisModule.data.tasks[ti].stages;
+    const newStages=[];
+    inputs.forEach((inp,i)=>{
+      const name=inp.value.trim();
+      if(!name)return;
+      const old=oldStages[i];
+      newStages.push({name,done:old?old.done:false});
+    });
+    ThesisModule.data.tasks[ti].stages=newStages;
+    ThesisModule.save();UI.closeModal();ThesisModule.render();
+    Utils.showToast('阶段已更新');
   }
 };
 
@@ -1046,7 +1256,7 @@ const SettingsModule = {
       const s=JSON.stringify(data[k]||{}).length;
       sizes[k]=s;total+=s;
     });
-    const moduleNames={wb_sleep:'睡眠',wb_news_cache:'新闻缓存',wb_english:'旅行英语',wb_drink:'饮料',wb_feel:'感受'};
+    const moduleNames={wb_sleep:'睡眠',wb_news_cache:'新闻缓存',wb_english:'旅行英语',wb_drink:'饮料',wb_feel:'感受',wb_thesis:'论文'};
     let sizeList='';
     DB.KEYS.forEach(k=>{
       const cnt=data[k]&&data[k].records?Object.keys(data[k].records).length+' 条':'-';
@@ -1164,6 +1374,7 @@ function init(){
   NewsModule.init();
   DrinkModule.init();
   FeelModule.init();
+  ThesisModule.init();
   // 预加载语音（Chrome需要等voices加载完成）
   if('speechSynthesis' in window){
     window.speechSynthesis.getVoices();
